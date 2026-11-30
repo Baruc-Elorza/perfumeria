@@ -24,7 +24,9 @@ public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final com.example.demo.repository.UsuarioRepository usuarios;
 
-    public AuthController(AuthenticationManager authenticationManager, com.example.demo.repository.UsuarioRepository usuarios) {
+    private final com.example.demo.service.CarritoCuentaService carritos;
+    public AuthController(AuthenticationManager authenticationManager, com.example.demo.repository.UsuarioRepository usuarios, com.example.demo.service.CarritoCuentaService carritos) {
+        this.carritos = carritos;
         this.authenticationManager = authenticationManager;
         this.usuarios = usuarios;
     }
@@ -70,6 +72,10 @@ public class AuthController {
                 context
         );
         session.setAttribute("versionSesion", versionSesion);
+        session.removeAttribute("carritoId");
+        if (!esAdministrador(authentication)) {
+            session.setAttribute("carritoId", carritos.obtenerOCrear(authentication.getName()));
+        }
 
         return ResponseEntity.ok(
                 new LoginResponse(

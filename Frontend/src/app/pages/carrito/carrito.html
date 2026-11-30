@@ -1,7 +1,11 @@
 <div class="page-carrito">
-<header>
-  <div class="logo">PERFUMERÍA</div>
-  <a routerLink="/" class="back-link">← Seguir comprando</a>
+<header class="site-header">
+  <div class="site-header__inner">
+  <div class="logo site-header__brand">PERFUMERÍA</div>
+  <nav aria-label="Navegación de la página" class="site-header__nav">
+<a routerLink="/" class="back-link site-header__link">Seguir comprando</a>
+  </nav>
+  </div>
 </header>
 
 <main class="container" [attr.aria-busy]="cargando() || actualizando()">

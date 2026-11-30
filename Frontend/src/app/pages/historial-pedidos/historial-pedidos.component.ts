@@ -2,6 +2,7 @@
 import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { CotizacionPago } from '../../services/pago.service';
 import { PagoComponent } from '../pago/pago.component';
 import { Pedido, PedidoService } from '../../services/pedido.service';
 
@@ -73,6 +74,7 @@ verDetalle(pedido: Pedido): void {
   // Consultar el detalle actualizado en el backend.
   this.pedidoService.obtenerDetalle(pedido.id).subscribe({
     next: detalle => {
+      this.pedidos = this.pedidos.map(p => p.id === detalle.id ? detalle : p);
       // Actualizar los datos cuando llegue la respuesta.
       if (this.pedidoSeleccionado?.id === pedido.id) {
         this.pedidoSeleccionado = detalle;
@@ -133,6 +135,14 @@ confirmarRecepcion(pedido: Pedido): void {
     this.pagoPendiente = pedido;
     this.confirmacionCancelacion = null;
     this.mensajePedido = '';
+  }
+
+  actualizarCotizacion(pedido: Pedido, cotizacion: CotizacionPago): void {
+    this.pedidos = this.pedidos.map(p => p.id === pedido.id ? {
+      ...p, subtotal: cotizacion.subtotal ?? p.subtotal, total: cotizacion.total ?? p.total,
+      productos: cotizacion.productos ?? p.productos,
+    } : p);
+    this.cdr.detectChanges();
   }
 
   compraPagada(pedido: Pedido): void {

@@ -47,6 +47,7 @@ class GestionPedidoTests {
         int cancelados;
         boolean fallar;
         PaymentIntent intent;
+        @Override public PaymentIntent crearPagoRevision(BigDecimal monto, String id, int revision) { return crearPago(monto, id); }
         @Override public PaymentIntent crearPago(BigDecimal monto, String id) {
             creados++;
             intent = new PaymentIntent();

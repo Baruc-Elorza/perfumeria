@@ -1,26 +1,28 @@
 <div class="page-catalogo">
-<header class="catalogo-header">
-  <a routerLink="/" class="logo">PERFUMERÍA</a>
-  <nav class="catalogo-nav" [attr.aria-label]="auth.usuario()?.administrador ? 'Administración' : 'Mi cuenta y compras'">
+<header class="catalogo-header site-header">
+  <div class="site-header__inner">
+  <a routerLink="/" class="logo site-header__brand">PERFUMERÍA</a>
+  <nav class="catalogo-nav site-header__nav" [attr.aria-label]="auth.usuario()?.administrador ? 'Administración' : 'Mi cuenta y compras'">
     @if (auth.usuario()?.administrador) {
-      <a routerLink="/admin/perfumes" class="back-link">Perfumes</a>
-      <a routerLink="/admin/pedidos" class="back-link">Envíos</a>
-      <a routerLink="/admin/usuarios" class="back-link">Usuarios</a>
+      <a routerLink="/admin/perfumes" class="back-link site-header__link">Perfumes</a>
+      <a routerLink="/admin/pedidos" class="back-link site-header__link">Envíos</a>
+      <a routerLink="/admin/usuarios" class="back-link site-header__link">Usuarios</a>
     } @else {
-      <a routerLink="/carrito" class="back-link">Mi carrito</a>
+      <a routerLink="/carrito" class="back-link site-header__link">Mi carrito</a>
       @if (auth.usuario()) {
-        <a routerLink="/mis-pedidos" class="back-link">Mis pedidos</a>
-        <a routerLink="/direcciones" class="back-link">Mis direcciones</a>
+        <a routerLink="/mis-pedidos" class="back-link site-header__link">Mis pedidos</a>
+        <a routerLink="/direcciones" class="back-link site-header__link">Mis direcciones</a>
       }
     }
   </nav>
-  <div class="catalogo-cuenta">
+  <div class="catalogo-cuenta site-header__account">
   @if (auth.usuario(); as usuario) {
-    <span class="cuenta-email" [title]="usuario.email">{{ usuario.email }}</span>
-    <button type="button" class="back-link auth-button" (click)="cerrarSesion()">Cerrar sesión</button>
+    <span class="cuenta-email site-header__email" [title]="usuario.email">{{ usuario.email }}</span>
+    <button type="button" class="back-link auth-button site-header__link" (click)="cerrarSesion()">Cerrar sesión</button>
   } @else {
-    <a routerLink="/login" class="back-link acceso-cuenta">Iniciar sesión</a>
+    <a routerLink="/login" class="back-link acceso-cuenta site-header__link">Iniciar sesión</a>
   }
+  </div>
   </div>
 </header>
 <main class="container">
@@ -84,10 +86,12 @@
                 {{ perfume.stock > 0 ? 'Disponible: ' + perfume.stock + ' unidades' : 'Agotado' }}
               </p>
             </div>
+            @if (!auth.usuario()?.administrador) {
             <button class="checkout" type="button" (click)="$event.stopPropagation(); comprar(perfume)"
               [disabled]="!(perfume.stock > 0) || perfume.id == null || agregando() !== null">
               {{ agregando() === perfume.id ? 'Agregando...' : (perfume.stock > 0 ? 'Comprar' : 'Sin existencia') }}
             </button>
+            }
           </article>
         }
       </div>
@@ -140,10 +144,12 @@
             {{ perfume.stock > 0 ? 'Disponible: ' + perfume.stock + ' unidades' : 'Agotado' }}
           </p>
           @if (errorCompra()) { <p class="error" role="alert">{{ errorCompra() }}</p> }
+          @if (!auth.usuario()?.administrador) {
           <button type="button" class="checkout" (click)="comprar(perfume)"
             [disabled]="cargandoDetalle() || !!errorDetalle() || !(perfume.stock > 0) || perfume.id == null || agregando() !== null">
             {{ agregando() === perfume.id ? 'Agregando...' : (perfume.stock > 0 ? 'Comprar' : 'Sin existencia') }}
           </button>
+          }
         </div>
       </section>
     </div>

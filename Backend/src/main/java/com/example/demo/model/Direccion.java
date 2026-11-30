@@ -4,6 +4,8 @@ package com.example.demo.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Pattern;
 
 @Entity
 @Table(name = "direcciones")
@@ -14,29 +16,43 @@ public class Direccion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     @ManyToOne
     @JoinColumn(name = "usuario_id", nullable = false, columnDefinition = "BIGINT")
     private Usuario usuario;
 
     @NotBlank(message = "La calle es obligatoria")
+    @Size(max = 255, message = "El campo no debe superar 255 caracteres")
     private String calle;
 
+    @Size(max = 255, message = "El campo no debe superar 255 caracteres")
     private String numeroExterior;
+    @Size(max = 255, message = "El campo no debe superar 255 caracteres")
     private String numeroInterior;
 
     @NotBlank(message = "La colonia es obligatoria")
+    @Size(max = 255, message = "El campo no debe superar 255 caracteres")
     private String colonia;
 
     @NotBlank(message = "La ciudad es obligatoria")
+    @Size(max = 255, message = "El campo no debe superar 255 caracteres")
     private String ciudad;
 
     @NotBlank(message = "El estado es obligatorio")
+    @Size(max = 255, message = "El campo no debe superar 255 caracteres")
     private String estado;
 
     @NotBlank(message = "El código postal es obligatorio")
+    @Size(max = 255, message = "El campo no debe superar 255 caracteres")
+    @Pattern(regexp = "[0-9]{5}", message = "El código postal debe tener cinco dígitos")
     private String codigoPostal;
 
+    @Size(max = 255, message = "El campo no debe superar 255 caracteres")
     private String referencias;
+
+    @Column(length = 10)
+    @Pattern(regexp = "[0-9]{10}", message = "El teléfono debe tener diez dígitos")
+    private String telefono;
 
     private Boolean esPrincipal = false;
 
@@ -67,6 +83,9 @@ public class Direccion {
 
     public String getCodigoPostal() { return codigoPostal; }
     public void setCodigoPostal(String codigoPostal) { this.codigoPostal = codigoPostal; }
+
+    public String getTelefono() { return telefono; }
+    public void setTelefono(String telefono) { this.telefono = telefono; }
 
     public String getReferencias() { return referencias; }
     public void setReferencias(String referencias) { this.referencias = referencias; }

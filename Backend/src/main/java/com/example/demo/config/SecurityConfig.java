@@ -67,8 +67,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/pedidos/admin").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/pedidos/*/guia").hasRole("ADMIN")
 
-                        // El carrito conserva la sesión de invitado y puede sobrevivir al login.
-                        .requestMatchers("/api/carrito/**").permitAll()
+                        // Las operaciones de compra son exclusivas de clientes autenticados.
+                        .requestMatchers("/api/carrito/**", "/api/compras/**", "/api/pagos/**",
+                                "/api/direcciones/**", "/api/pedidos/**").hasRole("USER")
 
                         .anyRequest().authenticated()
                 )

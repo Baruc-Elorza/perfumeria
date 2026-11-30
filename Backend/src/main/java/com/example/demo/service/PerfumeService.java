@@ -16,10 +16,14 @@ import java.util.Optional;
 public class PerfumeService {
 
     private final PerfumeRepository perfumeRepository;
+    private final PreciosPedidoService preciosPedidos;
+    private final ControlPreciosService controlPrecios;
     private final CarritoPerfumeRepository carritoPerfumeRepository;
 
-    public PerfumeService(PerfumeRepository perfumeRepository, CarritoPerfumeRepository carritoPerfumeRepository) {
+    public PerfumeService(PerfumeRepository perfumeRepository, CarritoPerfumeRepository carritoPerfumeRepository, PreciosPedidoService preciosPedidos, ControlPreciosService controlPrecios) {
         this.perfumeRepository = perfumeRepository;
+        this.preciosPedidos = preciosPedidos;
+        this.controlPrecios = controlPrecios;
         this.carritoPerfumeRepository = carritoPerfumeRepository;
     }
 
@@ -44,8 +48,18 @@ public class PerfumeService {
 
     @Transactional
     public Perfume actualizar(Long id, Perfume datos) {
+        controlPrecios.bloquear();
         Perfume existente = perfumeRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "El perfume ya no existe."));
+        Perfume validado = new Perfume();
+        copiar(datos, validado);
+        if (!java.util.Objects.equals(existente.getPrecio(), validado.getPrecio())) {
+            try { preciosPedidos.actualizarPorPerfume(id, validado.getPrecio()); }
+            catch (com.stripe.exception.StripeException ex) {
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,
+                        "No se pudo invalidar el pago anterior con Stripe. El precio no se cambió; inténtalo de nuevo.");
+            }
+        }
         copiar(datos, existente);
         return perfumeRepository.save(existente);
     }

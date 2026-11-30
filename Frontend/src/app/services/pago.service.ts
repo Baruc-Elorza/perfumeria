@@ -2,6 +2,16 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import type { ItemPedido } from './pedido.service';
+
+export interface CotizacionPago {
+  clientSecret: string;
+  paymentIntentId: string;
+  pagoConfirmado?: boolean;
+  subtotal?: number;
+  total?: number;
+  productos?: ItemPedido[];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -19,25 +29,9 @@ export class PagoService {
     );
   }
 
-  crearPago(
-    pedidoId: string
-  ): Observable<{
-    clientSecret: string;
-    pagoConfirmado?: boolean;
-    paymentIntentId: string;
-  }> {
-    return this.http.post<{
-      clientSecret: string;
-    pagoConfirmado?: boolean;
-      paymentIntentId: string;
-    }>(
-      `${this.apiUrl}/crear`,
-      null,
-      {
-        params: { pedidoId },
-        withCredentials: true
-      }
-    );
+  crearPago(pedidoId: string): Observable<CotizacionPago> {
+    return this.http.post<CotizacionPago>(`${this.apiUrl}/crear`, null,
+      { params: { pedidoId }, withCredentials: true });
   }
 
   obtenerEstado(

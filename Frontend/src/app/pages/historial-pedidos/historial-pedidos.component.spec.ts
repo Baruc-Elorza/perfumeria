@@ -11,6 +11,7 @@ import { PagoComponent } from '../pago/pago.component';
 class PagoPrueba {
   @Input() pedidoId = '';
   @Input() monto = 0;
+  @Output() cotizacionActualizada = new EventEmitter<any>();
   @Output() compraConfirmada = new EventEmitter<void>();
 }
 const api = 'http://localhost:8080/api/pedidos';
@@ -43,6 +44,19 @@ describe('Acciones de pedidos pendientes', () => {
     expect(fixture.nativeElement.querySelector('app-pago')).toBeNull();
     expect(fixture.nativeElement.querySelector('.acciones-pendientes')).toBeNull();
     expect(fixture.componentInstance.pedidos[0].estado).toBe('PAGADO');
+    http.verify();
+  });
+
+  it('actualiza el resumen con el importe y los productos vigentes al abrir el pago', () => {
+    const { fixture, http, boton } = crear();
+    boton('Pagar pedido').click(); fixture.detectChanges();
+    const pago = fixture.debugElement.query(By.directive(PagoPrueba)).componentInstance as PagoPrueba;
+    pago.cotizacionActualizada.emit({ subtotal: 4000, total: 4000,
+      productos: [{ ...pendiente.productos[0], precioUnitario: 2000 }] });
+    fixture.detectChanges();
+    expect(fixture.componentInstance.pedidos[0].total).toBe(4000);
+    expect(fixture.componentInstance.pedidos[0].productos[0].precioUnitario).toBe(2000);
+    expect(fixture.nativeElement.querySelector('.pedido .total').textContent).toContain('4,000.00');
     http.verify();
   });
 

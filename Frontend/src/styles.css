@@ -3895,3 +3895,136 @@ html:has(.detalle-perfume[open]) { overflow: hidden; }
 .page-historial .enlace-producto:focus-visible { outline: 2px solid var(--color-gold-dark); outline-offset: 4px; }
 
 .login-page .recuperacion-exito { color: #236442; padding: 14px; background: #eef7f0; border: 1px solid #b8d7c2; border-radius: 6px; line-height: 1.6; }
+
+/* Encabezado común: las páginas conservan sus enlaces y acciones particulares. */
+:is(.page-catalogo, .page-carrito, .page-historial, .page-admin-perfumes,
+    .page-admin-pedidos, .page-admin-usuarios, .checkout-wrapper, .dir-wrapper) > header.site-header {
+  display: block;
+  width: 100%;
+  min-height: 88px;
+  margin: 0;
+  padding: 16px 0;
+  background: var(--color-black, #111);
+  color: #ece8df;
+  border: 0;
+  border-bottom: 1px solid #c5a25355;
+  box-shadow: none;
+}
+.site-header .site-header__inner {
+  width: min(1200px, calc(100% - 48px));
+  min-height: 55px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 24px;
+}
+.site-header .site-header__inner .site-header__brand {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-gold-light, #e3c987);
+  font: 500 1.4rem/1.25 var(--font-elegant, Georgia, serif);
+  letter-spacing: .16em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.site-header .site-header__inner .site-header__nav {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  min-width: 0;
+  width: auto;
+  margin: 0 0 0 auto;
+  padding: 0;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+}
+.site-header .site-header__inner .site-header__account {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  min-width: 0;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  gap: 12px;
+}
+.site-header .site-header__inner .site-header__link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #ece8df;
+  box-shadow: none;
+  font: 500 1rem/1.35 var(--font-primary, system-ui, sans-serif);
+  letter-spacing: normal;
+  text-align: center;
+  text-decoration: none;
+  text-transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color .15s ease, background-color .15s ease;
+}
+.site-header .site-header__inner .site-header__link:hover {
+  color: var(--color-gold-light, #e3c987);
+  background: #c5a25318;
+  text-decoration: none;
+  transform: none;
+  box-shadow: none;
+}
+.site-header .site-header__inner :is(.site-header__link, .site-header__brand):focus-visible {
+  outline: 2px solid var(--color-gold-light, #e3c987);
+  outline-offset: 3px;
+}
+.site-header .site-header__inner .site-header__email {
+  display: block;
+  min-width: 0;
+  max-width: 250px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: #c6c0b4;
+  font: 400 .875rem/1.5 var(--font-primary, system-ui, sans-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1000px) {
+  .site-header .site-header__inner { flex-wrap: wrap; gap: 8px 20px; }
+  .site-header .site-header__inner .site-header__account { flex-basis: 100%; }
+}
+@media (max-width: 720px) {
+  :is(.page-catalogo, .page-carrito, .page-historial, .page-admin-perfumes,
+      .page-admin-pedidos, .page-admin-usuarios, .checkout-wrapper, .dir-wrapper) > header.site-header {
+    min-height: 0;
+    padding: 16px 0;
+  }
+  .site-header .site-header__inner { width: calc(100% - 32px); flex-direction: column; align-items: stretch; gap: 8px; }
+  .site-header .site-header__inner .site-header__brand { align-self: flex-start; font-size: 1.25rem; }
+  .site-header .site-header__inner .site-header__nav { flex: 0 1 auto; width: 100%; margin: 0; justify-content: flex-start; gap: 4px; }
+  .site-header .site-header__inner .site-header__account { flex: 0 1 auto; width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+  .site-header .site-header__inner .site-header__link { padding: 10px; font-size: .95rem; }
+  .site-header .site-header__inner .site-header__email { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header .site-header__inner .site-header__link { transition: none; }
+}

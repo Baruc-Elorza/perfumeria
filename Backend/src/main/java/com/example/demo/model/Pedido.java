@@ -39,6 +39,8 @@ public class Pedido {
 
     @Column(length = 150)
     private String paymentIntentId;
+    @Column(nullable = false, columnDefinition = "int default 0")
+    private int revisionPago;
     private BigDecimal subtotal;
     private BigDecimal descuento;
     private BigDecimal total;
@@ -111,6 +113,10 @@ public class Pedido {
 
     public String getDireccionEnvio() { return direccionEnvio; }
     public void setDireccionEnvio(String direccionEnvio) { this.direccionEnvio = direccionEnvio; }
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    public int getRevisionPago() { return revisionPago; }
+    public void renovarIntentoPago() { paymentIntentId = null; revisionPago = Math.incrementExact(revisionPago); }
 
     @com.fasterxml.jackson.annotation.JsonIgnore
     public String getPaymentIntentId() { return paymentIntentId; }

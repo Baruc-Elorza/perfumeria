@@ -12,6 +12,16 @@ import java.util.Collection;
 @Repository
 public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
+    @org.springframework.data.jpa.repository.Query("select distinct p.id from Pedido p join p.productos i where p.estado = :estado and i.productoId = :perfumeId order by p.id")
+    List<Long> pendientesConPerfume(@org.springframework.data.repository.query.Param("perfumeId") Long perfumeId,
+            @org.springframework.data.repository.query.Param("estado") Pedido.EstadoPedido estado);
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select p from Pedido p where p.id = :id")
+    Optional<Pedido> bloquearPorId(@org.springframework.data.repository.query.Param("id") Long id);
+
+    @org.springframework.data.jpa.repository.Query("select p.id from Pedido p where p.cliente.email = :email order by p.fechaCreacion desc, p.id desc")
+    List<Long> idsHistorial(@org.springframework.data.repository.query.Param("email") String email);
+
     List<Pedido> findByClienteEmailOrderByFechaCreacionDesc(String clienteEmail);
 
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)

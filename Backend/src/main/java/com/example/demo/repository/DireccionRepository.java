@@ -11,5 +11,7 @@ import java.util.List;
 public interface DireccionRepository extends JpaRepository<Direccion, Long> {
     
     // Método para buscar todas las direcciones registradas de un usuario específico
+    java.util.Optional<Direccion> findByIdAndUsuarioId(Long id, Long usuarioId);
+
     List<Direccion> findByUsuarioId(Long usuarioId);
 }

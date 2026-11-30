@@ -32,10 +32,14 @@ interface RespuestaPedido {
   ],
   template: `
     <div class="checkout-wrapper">
-      <header class="checkout-header">
-        <h1 class="logo">PERFUMERÍA</h1>
-        <a routerLink="/carrito" class="btn-regresar">← Volver al carrito</a>
-      </header>
+      <header class="checkout-header site-header">
+  <div class="site-header__inner">
+        <h1 class="logo site-header__brand">PERFUMERÍA</h1>
+        <nav aria-label="Navegación de la página" class="site-header__nav">
+<a routerLink="/carrito" class="btn-regresar site-header__link">Volver al carrito</a>
+  </nav>
+  </div>
+</header>
 
       <main class="checkout-grid">
         <div class="left-column">
@@ -72,7 +76,7 @@ interface RespuestaPedido {
                 <label for="calle">Calle y Número</label>
                 <input
                   type="text"
-                  id="calle"
+                  id="calle" maxlength="255"
                   name="calle"
                   [(ngModel)]="direccion.calle"
                   required
@@ -85,7 +89,7 @@ interface RespuestaPedido {
                   <label for="colonia">Colonia / Barrio</label>
                   <input
                     type="text"
-                    id="colonia"
+                    id="colonia" maxlength="255"
                     name="colonia"
                     [(ngModel)]="direccion.colonia"
                     required
@@ -98,6 +102,7 @@ interface RespuestaPedido {
                   <input
                     type="text"
                     id="codigoPostal"
+                    pattern="[0-9]{5}" maxlength="5" inputmode="numeric"
                     name="codigoPostal"
                     [(ngModel)]="direccion.codigoPostal"
                     required
@@ -111,7 +116,7 @@ interface RespuestaPedido {
                   <label for="ciudad">Ciudad / Municipio</label>
                   <input
                     type="text"
-                    id="ciudad"
+                    id="ciudad" maxlength="255"
                     name="ciudad"
                     [(ngModel)]="direccion.ciudad"
                     required
@@ -124,10 +129,11 @@ interface RespuestaPedido {
                   <input
                     type="tel"
                     id="telefono"
+                    pattern="[0-9]{10}" maxlength="10" inputmode="numeric"
                     name="telefono"
                     [(ngModel)]="direccion.telefono"
                     required
-                    placeholder="Ej. 951 123 4567"
+                    placeholder="Ej. 9511234567"
                   />
                 </div>
               </div>
@@ -174,6 +180,7 @@ interface RespuestaPedido {
               <app-pago
                 *ngIf="pedidoId && total > 0"
                 [monto]="total"
+                (cotizacionActualizada)="total = $event.total ?? total"
                 [pedidoId]="pedidoId">
               </app-pago>
             </div>

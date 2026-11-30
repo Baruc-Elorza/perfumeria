@@ -11,10 +11,14 @@ import { DireccionService } from '../../services/direccion.service';
   imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <div class="dir-wrapper">
-      <header class="dir-header">
-        <h1 class="logo">PERFUMERÍA</h1>
-        <a routerLink="/checkout" class="btn-regresar">← Volver a procesar pago</a>
-      </header>
+      <header class="dir-header site-header">
+  <div class="site-header__inner">
+        <h1 class="logo site-header__brand">PERFUMERÍA</h1>
+        <nav aria-label="Navegación de la página" class="site-header__nav">
+<a routerLink="/checkout" class="btn-regresar site-header__link">Volver a procesar pago</a>
+  </nav>
+  </div>
+</header>
 
       <main class="dir-main-grid">
         <!-- Formulario dinámico (Crear / Editar) -->
@@ -33,7 +37,7 @@ import { DireccionService } from '../../services/direccion.service';
               <input
                 type="text"
                 id="calle"
-                name="calle"
+                name="calle" maxlength="255"
                 [ngModel]="nuevaDireccion.calle"
                 (ngModelChange)="nuevaDireccion.calle = capitalizarPalabras($event)"
                 required
@@ -53,7 +57,7 @@ import { DireccionService } from '../../services/direccion.service';
                 <input
                   type="text"
                   id="numExt"
-                  name="numeroExterior"
+                  name="numeroExterior" maxlength="255"
                   [ngModel]="nuevaDireccion.numeroExterior"
                   (ngModelChange)="nuevaDireccion.numeroExterior = capitalizarPalabras($event)"
                   placeholder="Ej. 123 o S/N">
@@ -63,7 +67,7 @@ import { DireccionService } from '../../services/direccion.service';
                 <input
                   type="text"
                   id="numInt"
-                  name="numeroInterior"
+                  name="numeroInterior" maxlength="255"
                   [ngModel]="nuevaDireccion.numeroInterior"
                   (ngModelChange)="nuevaDireccion.numeroInterior = capitalizarPalabras($event)"
                   placeholder="Ej. A-4">
@@ -76,7 +80,7 @@ import { DireccionService } from '../../services/direccion.service';
               <input
                 type="text"
                 id="colonia"
-                name="colonia"
+                name="colonia" maxlength="255"
                 [ngModel]="nuevaDireccion.colonia"
                 (ngModelChange)="nuevaDireccion.colonia = capitalizarPalabras($event)"
                 required
@@ -96,7 +100,7 @@ import { DireccionService } from '../../services/direccion.service';
                 <input
                   type="text"
                   id="ciudad"
-                  name="ciudad"
+                  name="ciudad" maxlength="255"
                   [ngModel]="nuevaDireccion.ciudad"
                   (ngModelChange)="nuevaDireccion.ciudad = capitalizarPalabras($event)"
                   required
@@ -112,7 +116,7 @@ import { DireccionService } from '../../services/direccion.service';
                 <input
                   type="text"
                   id="estado"
-                  name="estado"
+                  name="estado" maxlength="255"
                   [ngModel]="nuevaDireccion.estado"
                   (ngModelChange)="nuevaDireccion.estado = capitalizarPalabras($event)"
                   required
@@ -167,7 +171,7 @@ import { DireccionService } from '../../services/direccion.service';
               <label for="ref">Referencias opcionales</label>
               <textarea
                 id="ref"
-                name="referencias"
+                name="referencias" maxlength="255"
                 [ngModel]="nuevaDireccion.referencias"
                 (ngModelChange)="nuevaDireccion.referencias = capitalizarPalabras($event)"
                 rows="2"
@@ -275,17 +279,16 @@ export class DireccionesComponent implements OnInit {
     this.mensajeError = '';
     this.intentoEnvio = true;
 
-    const regexCalle = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,#-]+$/;
-    const regexTexto = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/;
 
-    const calleValida = this.nuevaDireccion.calle && regexCalle.test(this.nuevaDireccion.calle.trim()) && this.nuevaDireccion.calle.trim().length >= 3;
-    const coloniaValida = this.nuevaDireccion.colonia && regexTexto.test(this.nuevaDireccion.colonia.trim()) && this.nuevaDireccion.colonia.trim().length >= 3;
-    const ciudadValida = this.nuevaDireccion.ciudad && regexTexto.test(this.nuevaDireccion.ciudad.trim()) && this.nuevaDireccion.ciudad.trim().length >= 3;
-    const estadoValido = this.nuevaDireccion.estado && regexTexto.test(this.nuevaDireccion.estado.trim()) && this.nuevaDireccion.estado.trim().length >= 3;
+    const calleValida = this.nuevaDireccion.calle && this.nuevaDireccion.calle.trim().length >= 3;
+    const coloniaValida = this.nuevaDireccion.colonia && this.nuevaDireccion.colonia.trim().length >= 3;
+    const ciudadValida = this.nuevaDireccion.ciudad && this.nuevaDireccion.ciudad.trim().length >= 3;
+    const estadoValido = this.nuevaDireccion.estado && this.nuevaDireccion.estado.trim().length >= 3;
     const cpValido = this.nuevaDireccion.codigoPostal && /^[0-9]{5}$/.test(this.nuevaDireccion.codigoPostal.trim());
     const telValido = this.nuevaDireccion.telefono && /^[0-9]{10}$/.test(this.nuevaDireccion.telefono.trim());
 
-    if (!calleValida || !coloniaValida || !ciudadValida || !estadoValido || !cpValido || !telValido) {
+    if (!calleValida || !coloniaValida || !ciudadValida || !estadoValido || !cpValido || !telValido || form.invalid) {
+      this.mensajeError = 'Completa la dirección, un código postal de cinco dígitos y un teléfono de diez dígitos.';
       return;
     }
 

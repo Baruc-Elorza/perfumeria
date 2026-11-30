@@ -53,4 +53,19 @@ describe('Formulario de pago', () => {
     expect(fixture.nativeElement.querySelector('button').disabled).toBe(true);
     expect(confirmar).not.toHaveBeenCalled();
   });
+  it('si cambia el precio exige revisar el total y no confirma el intento anterior', async () => {
+    const { fixture, servicio, confirmar, ready } = crear();
+    await fixture.whenStable(); ready(); fixture.detectChanges();
+    servicio.crearPago.mockReturnValue(of({ clientSecret: 'nuevo', paymentIntentId: 'pi_actualizado', total: 3500, subtotal: 3500 }));
+    await fixture.componentInstance.pagar(); fixture.detectChanges();
+    expect(confirmar).not.toHaveBeenCalled();
+    expect(servicio.confirmarCompra).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain('3,500.00');
+    expect(fixture.nativeElement.textContent).toContain('precio cambió');
+    ready(); fixture.detectChanges();
+    await fixture.componentInstance.pagar(); fixture.detectChanges();
+    expect(confirmar).toHaveBeenCalledTimes(1);
+    expect(servicio.confirmarCompra).toHaveBeenCalledWith('pedido-prueba', 'pi_actualizado');
+  });
+
 });

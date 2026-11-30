@@ -32,7 +32,7 @@ public class ApiExceptionHandler {
     @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
     ResponseEntity<Map<String, String>> conflicto() {
         return ResponseEntity.status(409).body(Map.of("message",
-                "No se pudo guardar el cambio porque el producto tiene datos relacionados o inválidos. Actualiza la lista e inténtalo de nuevo."));
+                "No se pudo guardar el cambio porque los datos son inválidos o tienen registros relacionados. Revisa los datos e inténtalo de nuevo."));
     }
     @ExceptionHandler(ResponseStatusException.class)
     ResponseEntity<Map<String, String>> responder(ResponseStatusException error) {

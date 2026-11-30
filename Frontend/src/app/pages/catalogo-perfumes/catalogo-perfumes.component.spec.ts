@@ -1,3 +1,4 @@
+import { AuthService } from '../../services/auth.service';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -83,6 +84,7 @@ describe('Catálogo y búsqueda', () => {
     expect(dialog.querySelector('.detalle-imagen img').src).toContain('/perfume.jpg');
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     dialog.querySelector('.checkout').click();
+    http.expectOne('http://localhost:8080/api/auth/me').flush({ mensaje: '', email: 'cliente@example.test', administrador: false });
     const compra = http.expectOne('http://localhost:8080/api/carrito/items/1');
     expect(compra.request.method).toBe('POST');
     compra.flush({ items: [], subtotal: 2450 });
@@ -124,6 +126,22 @@ describe('Catálogo y búsqueda', () => {
     const pendiente = http.expectOne('http://localhost:8080/api/perfumes/1');
     fixture.nativeElement.querySelector('.detalle-cerrar').click();
     expect(pendiente.cancelled).toBe(true);
+    http.verify();
+  });
+
+  it('oculta las compras del administrador en catálogo y detalle y bloquea la acción', async () => {
+    const { fixture, http, consulta } = crear();
+    TestBed.inject(AuthService).usuario.set({ mensaje: '', email: 'admin@example.test', administrador: true });
+    (await consulta('')).flush(perfumes);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelectorAll('.checkout').length).toBe(0);
+    expect(fixture.nativeElement.querySelector('a[href="/carrito"]')).toBeNull();
+    fixture.nativeElement.querySelector('.tarjeta button').click();
+    http.expectOne('http://localhost:8080/api/perfumes/1').flush(perfumes[0]);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelectorAll('.checkout').length).toBe(0);
+    fixture.componentInstance.comprar(perfumes[0]);
+    http.expectNone('http://localhost:8080/api/carrito/items/1');
     http.verify();
   });
 

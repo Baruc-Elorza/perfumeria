@@ -20,28 +20,25 @@ import org.springframework.http.HttpStatus;
 public class PedidoController {
 
     private final PedidoRepository pedidoRepository;
+    private final com.example.demo.service.PreciosPedidoService precios;
     private final com.example.demo.service.GestionPedidoService gestionPedidos;
 
-    public PedidoController(PedidoRepository pedidoRepository, com.example.demo.service.GestionPedidoService gestionPedidos) {
+    public PedidoController(PedidoRepository pedidoRepository, com.example.demo.service.GestionPedidoService gestionPedidos, com.example.demo.service.PreciosPedidoService precios) {
         this.pedidoRepository = pedidoRepository;
+        this.precios = precios;
         this.gestionPedidos = gestionPedidos;
     }
 
     @GetMapping
-    public List<Pedido> obtenerHistorial(Authentication authentication) {
-        return pedidoRepository
-                .findByClienteEmailOrderByFechaCreacionDesc(authentication.getName());
+    public List<Pedido> obtenerHistorial(Authentication authentication) throws com.stripe.exception.StripeException {
+        return precios.historial(authentication.getName());
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Pedido> obtenerDetalle(
             @PathVariable Long id,
-            Authentication authentication) {
-
-        return pedidoRepository
-                .findByIdAndClienteEmail(id, authentication.getName())
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+            Authentication authentication) throws com.stripe.exception.StripeException {
+        return ResponseEntity.ok(precios.detalle(id, authentication.getName()));
     }
     
     @PatchMapping("/{id}/cancelar")

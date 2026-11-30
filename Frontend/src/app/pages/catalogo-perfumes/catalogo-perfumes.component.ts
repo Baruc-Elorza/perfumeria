@@ -111,6 +111,7 @@ export class CatalogoPerfumesComponent implements OnInit {
   }
 
   comprar(perfume: Perfume): void {
+    if (this.auth.usuario()?.administrador) return;
     if (perfume.id == null || !(perfume.stock > 0) || this.agregando() !== null) return;
     const perfumeId = perfume.id;
     this.agregando.set(perfumeId);
@@ -120,6 +121,10 @@ export class CatalogoPerfumesComponent implements OnInit {
       if (!usuario) {
         this.agregando.set(null);
         void this.router.navigate(['/login'], { queryParams: { perfumeId } });
+        return;
+      }
+      if (usuario.administrador) {
+        this.agregando.set(null);
         return;
       }
       this.agregarAlCarrito(perfumeId);

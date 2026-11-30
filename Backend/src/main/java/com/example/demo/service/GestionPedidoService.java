@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import com.example.demo.model.Pedido;
+import java.util.List;
 import com.example.demo.repository.PedidoRepository;
 import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
@@ -14,11 +15,15 @@ public class GestionPedidoService {
     private final PedidoRepository pedidos;
     private final PagoService pagos;
     private final CompraService compras;
+    private final PreciosPedidoService precios;
+    private final ControlPreciosService controlPrecios;
 
-    public GestionPedidoService(PedidoRepository pedidos, PagoService pagos, CompraService compras) {
+    public GestionPedidoService(PedidoRepository pedidos, PagoService pagos, CompraService compras, PreciosPedidoService precios, ControlPreciosService controlPrecios) {
         this.pedidos = pedidos;
         this.pagos = pagos;
         this.compras = compras;
+        this.precios = precios;
+        this.controlPrecios = controlPrecios;
     }
 
     private Pedido pendiente(Long id, String email) {
@@ -32,11 +37,13 @@ public class GestionPedidoService {
 
     @Transactional(rollbackFor = StripeException.class)
     public InicioPago iniciarPago(Long id, String email) throws StripeException {
+        controlPrecios.bloquear();
         Pedido pedido = pendiente(id, email);
+        precios.recalcular(pedido);
         PaymentIntent intent;
         if (pedido.getPaymentIntentId() == null) {
             compras.validarExistencias(pedido);
-            intent = pagos.crearPago(pedido.getTotal(), id.toString());
+            intent = pagos.crearPagoRevision(pedido.getTotal(), id.toString(), pedido.getRevisionPago());
             pedido.setPaymentIntentId(intent.getId());
         } else {
             intent = pagos.obtenerPago(pedido.getPaymentIntentId());
@@ -45,11 +52,14 @@ public class GestionPedidoService {
             }
         }
         if ("canceled".equals(intent.getStatus())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El intento de pago está cancelado. Cancela este pedido y crea uno nuevo.");
+            pedido.renovarIntentoPago();
+            compras.validarExistencias(pedido);
+            intent = pagos.crearPagoRevision(pedido.getTotal(), id.toString(), pedido.getRevisionPago());
+            pedido.setPaymentIntentId(intent.getId());
         }
         boolean confirmado = "succeeded".equals(intent.getStatus());
         if (confirmado) compras.confirmarCompraYPago(id, intent.getId(), email);
-        return new InicioPago(confirmado ? null : intent.getClientSecret(), intent.getId(), confirmado);
+        return new InicioPago(confirmado ? null : intent.getClientSecret(), intent.getId(), confirmado, pedido.getSubtotal(), pedido.getTotal(), List.copyOf(pedido.getProductos()));
     }
 
     @Transactional(rollbackFor = StripeException.class)
@@ -67,5 +77,6 @@ public class GestionPedidoService {
         pedido.setEstado(Pedido.EstadoPedido.CANCELADO);
     }
 
-    public record InicioPago(String clientSecret, String paymentIntentId, boolean pagoConfirmado) {}
+    public record InicioPago(String clientSecret, String paymentIntentId, boolean pagoConfirmado,
+            java.math.BigDecimal subtotal, java.math.BigDecimal total, List<Pedido.ItemProducto> productos) {}
 }

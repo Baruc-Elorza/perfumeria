@@ -14,7 +14,10 @@ public class PagoService {
 
     public PaymentIntent crearPago(BigDecimal monto, String pedidoId)
             throws StripeException {
+        return crearPagoRevision(monto, pedidoId, 0);
+    }
 
+    public PaymentIntent crearPagoRevision(BigDecimal monto, String pedidoId, int revision) throws StripeException {
         if (monto == null || monto.compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException(
                     "El monto debe ser mayor que cero."
@@ -48,7 +51,7 @@ public class PagoService {
                         .build();
 
         return PaymentIntent.create(params, com.stripe.net.RequestOptions.builder()
-                .setIdempotencyKey("perfumeria-pedido-" + pedidoId).build());
+                .setIdempotencyKey("perfumeria-pedido-" + pedidoId + "-v" + revision + "-" + montoEnCentavos).build());
     }
 
     public PaymentIntent obtenerPago(String paymentIntentId)

@@ -18,6 +18,12 @@ public class Carrito {
     @JoinColumn(name = "cliente_id", unique = true, columnDefinition = "BIGINT") //un carrito corresponde a un solo cliente
     private Cliente cliente;
 
+    @OneToOne
+    @JoinColumn(name = "usuario_id", unique = true)
+    private Usuario usuario;
+
+    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
+
     @Column(nullable = false)
     private double subtotal;
 

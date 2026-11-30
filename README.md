@@ -141,3 +141,19 @@ solicitudes por IP por hora y treinta validaciones/cambios por IP cada 15 minuto
 Los límites se mantienen en memoria; para varias instancias se requiere un almacén
 compartido. Las cuentas bloqueadas no pueden recuperar acceso mediante este flujo.
 Las pruebas usan H2 y correo capturado en memoria, sin modificar cuentas reales.
+
+## Precios de pedidos pendientes
+
+Los pedidos PENDIENTES se recalculan con los precios vigentes al actualizar un
+perfume, consultar el historial o iniciar/retomar el pago. Se actualizan los precios
+unitarios, el subtotal y el total, conservando las cantidades, el envío y el descuento.
+Si había un intento de pago sin aprobar, se cancela en Stripe y se emite otro con
+la cotización vigente y una nueva revisión de idempotencia. La tabla `control_precios`
+coordina las actualizaciones del catálogo y la emisión de pagos dentro de la base
+de datos para impedir que se publique simultáneamente un intento con precio anterior.
+
+El formulario vuelve a comprobar el importe justo antes de confirmar. Si cambió,
+muestra el nuevo total y requiere que el cliente confirme nuevamente. Los pedidos
+pagados conservan su precio histórico; tampoco se modifica retroactivamente un
+pago que Stripe ya aprobó o está procesando. Si Stripe no permite invalidar un
+intento antiguo, se rechaza la modificación del precio y debe reintentarse.

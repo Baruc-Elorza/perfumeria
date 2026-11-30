@@ -12,7 +12,8 @@ import {
   StripeElements,
   StripePaymentElement
 } from '@stripe/stripe-js';
-import { PagoService } from '../../services/pago.service';
+import { firstValueFrom } from 'rxjs';
+import { CotizacionPago, PagoService } from '../../services/pago.service';
 
 @Component({
   selector: 'app-pago',
@@ -24,6 +25,8 @@ import { PagoService } from '../../services/pago.service';
         <p class="loading-text">Cargando pasarela de pago segura...</p>
       }
 
+      @if (monto > 0) { <p class="total-pago">Total a pagar: {{ monto | currency:'MXN':'symbol':'1.2-2' }}</p> }
+      @if (avisoPrecio) { <p role="status">{{ avisoPrecio }}</p> }
       <!-- Contenedor donde Stripe renderiza la caja de tarjeta -->
       <div id="payment-element"></div>
 
@@ -41,6 +44,7 @@ import { PagoService } from '../../services/pago.service';
     </div>
   `,})
 export class PagoComponent implements AfterViewInit, OnDestroy {
+  @Output() cotizacionActualizada = new EventEmitter<CotizacionPago>();
   @Output() compraConfirmada = new EventEmitter<void>();
   private readonly destroyRef = inject(DestroyRef);
   private destruido = false;
@@ -54,6 +58,7 @@ export class PagoComponent implements AfterViewInit, OnDestroy {
   private paymentIntentId: string | null = null;
 
   mensaje = '';
+  avisoPrecio = '';
   cargando = true;
   pagoExitoso = false;
   listo = false;
@@ -93,32 +98,7 @@ export class PagoComponent implements AfterViewInit, OnDestroy {
        }
 
        this.pagoService.crearPago(this.pedidoId).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-          next: (respuesta) => {
-            if (respuesta.pagoConfirmado) {
-              this.pagoExitoso = true;
-              this.cargando = false;
-              this.mensaje = 'Este pedido ya está pagado.';
-              this.cdr.detectChanges();
-              this.compraConfirmada.emit();
-              return;
-            }
-            this.paymentIntentId = respuesta.paymentIntentId;
-
-            this.elements = this.stripe!.elements({
-              clientSecret: respuesta.clientSecret
-            });
-
-            this.paymentElement = this.elements.create('payment');
-            this.paymentElement.on('ready', () => {
-              this.listo = true;
-              this.cdr.detectChanges();
-            });
-            this.paymentElement.mount('#payment-element');
-
-            this.cargando = false;
-            this.mensaje = '';
-            this.cdr.detectChanges();
-          },
+          next: respuesta => this.aplicarCotizacion(respuesta),
           error: (error) => {
             console.error('Error al crear PaymentIntent:', error);
             this.mensaje = error.error?.message || 'No se pudo iniciar el pago.';
@@ -134,6 +114,36 @@ export class PagoComponent implements AfterViewInit, OnDestroy {
         this.cdr.detectChanges();
       }
     });
+  }
+
+  private aplicarCotizacion(respuesta: CotizacionPago): void {
+    if (respuesta.total != null) {
+      if (this.monto !== respuesta.total) this.avisoPrecio = 'El precio cambió. Revisa el total actualizado antes de confirmar el pago.';
+      this.monto = respuesta.total;
+      this.cotizacionActualizada.emit(respuesta);
+    }
+    if (respuesta.pagoConfirmado) {
+      this.pagoExitoso = true;
+      this.cargando = false;
+      this.mensaje = 'Este pedido ya está pagado.';
+      this.cdr.detectChanges();
+      this.compraConfirmada.emit();
+      return;
+    }
+    this.listo = false;
+    this.paymentElement?.destroy();
+    this.paymentIntentId = respuesta.paymentIntentId;
+    this.elements = this.stripe!.elements({ clientSecret: respuesta.clientSecret });
+    this.paymentElement = this.elements.create('payment');
+    this.paymentElement.on('ready', () => {
+      if (this.destruido) return;
+      this.listo = true;
+      this.cdr.detectChanges();
+    });
+    this.paymentElement.mount('#payment-element');
+    this.cargando = false;
+    this.mensaje = '';
+    this.cdr.detectChanges();
   }
 
   ngOnDestroy(): void {
@@ -152,6 +162,26 @@ export class PagoComponent implements AfterViewInit, OnDestroy {
     this.procesando = true;
     this.mensaje = 'Procesando pago...';
     this.cdr.detectChanges();
+
+    try {
+      const actual = await firstValueFrom(this.pagoService.crearPago(this.pedidoId).pipe(takeUntilDestroyed(this.destroyRef)));
+      if (this.destruido) return;
+      if (actual.pagoConfirmado || actual.paymentIntentId !== this.paymentIntentId
+          || (actual.total != null && actual.total !== this.monto)) {
+        this.procesando = false;
+        this.aplicarCotizacion(actual);
+        if (!actual.pagoConfirmado) this.avisoPrecio = 'El precio cambió. Revisa el total actualizado y confirma nuevamente para pagar.';
+        this.cdr.detectChanges();
+        return;
+      }
+    } catch (error: any) {
+      if (this.destruido) return;
+      this.procesando = false;
+      this.listo = false;
+      this.mensaje = error.error?.message || 'No se pudo verificar el total vigente. Actualiza el pedido antes de pagar.';
+      this.cdr.detectChanges();
+      return;
+    }
 
     let resultado;
     try {

@@ -53,6 +53,11 @@ export class LoginComponent {
   }
 
   private irADestino(): void {
+    if (this.auth.usuario()?.administrador) {
+      this.cargando.set(false);
+      void this.router.navigate(['/admin/perfumes']);
+      return;
+    }
     const perfumeId = Number(this.route.snapshot.queryParamMap.get('perfumeId'));
     if (Number.isSafeInteger(perfumeId) && perfumeId > 0) {
       this.carrito.agregar(perfumeId).subscribe({

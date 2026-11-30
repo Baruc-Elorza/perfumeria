@@ -59,6 +59,14 @@ class DemoApplicationTests {
         cliente = nuevoCliente();
     }
 
+    private void autenticarCliente() throws Exception {
+        String email = "carrito-" + java.util.UUID.randomUUID() + "@test.example";
+        contenido(request(cliente, "POST", "/api/usuarios/registro",
+                "{\"nombre\":\"Cliente\",\"email\":\"" + email + "\",\"contrasenia\":\"test12345\"}"), 201);
+        contenido(request(cliente, "POST", "/api/auth/login",
+                "{\"email\":\"" + email + "\",\"contrasenia\":\"test12345\"}"), 200);
+    }
+
     private HttpClient nuevoCliente() {
         return HttpClient.newBuilder().cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL)).build();
     }
@@ -80,9 +88,9 @@ class DemoApplicationTests {
     void direccionesSeGuardanPorSesionYNoSeCompartenEntreCuentas() throws Exception {
         HttpClient admin = nuevoCliente();
         request(admin, "POST", "/api/usuarios/registro",
-                "{\"nombre\":\"Admin\",\"email\":\"admin@test.example\",\"contrasenia\":\"test12345\"}");
+                "{\"nombre\":\"Admin\",\"email\":\"otra-direccion@test.example\",\"contrasenia\":\"test12345\"}");
         contenido(request(admin, "POST", "/api/auth/login",
-                "{\"email\":\"admin@test.example\",\"contrasenia\":\"test12345\"}"), 200);
+                "{\"email\":\"otra-direccion@test.example\",\"contrasenia\":\"test12345\"}"), 200);
         String email = "direcciones-" + java.util.UUID.randomUUID() + "@test.example";
         String credenciales = "{\"email\":\"" + email + "\",\"contrasenia\":\"test12345\"}";
         HttpClient comprador = nuevoCliente();
@@ -91,6 +99,10 @@ class DemoApplicationTests {
         contenido(request(comprador, "POST", "/api/auth/login", credenciales), 200);
         String datos = "{\"calle\":\"Calle prueba\",\"colonia\":\"Centro\",\"ciudad\":\"Oaxaca\","
                 + "\"estado\":\"Oaxaca\",\"codigoPostal\":\"68000\",\"telefono\":\"9511234567\"}";
+        assertEquals(400, request(comprador, "POST", "/api/direcciones", datos.replace("68000", "6800")).statusCode());
+        assertEquals(400, request(comprador, "POST", "/api/direcciones", datos.replace("9511234567", "123")).statusCode());
+        assertEquals(400, request(comprador, "POST", "/api/direcciones", datos.replace("\"telefono\":\"9511234567\"", "\"telefono\":null")).statusCode());
+        assertEquals(400, request(comprador, "POST", "/api/direcciones", datos.replace("Calle prueba", "a".repeat(256))).statusCode());
         JsonNode creada = contenido(request(comprador, "POST", "/api/direcciones", datos), 201);
         String id = creada.get("id").asText();
         assertNull(creada.get("usuario"), "No debe exponer los datos de la cuenta");
@@ -111,7 +123,7 @@ class DemoApplicationTests {
         contenido(request(comprador, "POST", "/api/auth/logout", "{}"), 200);
         assertEquals(403, request(comprador, "GET", "/api/direcciones", null).statusCode());
         contenido(request(comprador, "POST", "/api/auth/login",
-                "{\"email\":\"admin@test.example\",\"contrasenia\":\"test12345\"}"), 200);
+                "{\"email\":\"otra-direccion@test.example\",\"contrasenia\":\"test12345\"}"), 200);
         JsonNode cambioCuenta = contenido(request(comprador, "GET", "/api/direcciones", null), 200);
         assertEquals(propiaAdmin.get("id").asText(), cambioCuenta.get(0).get("id").asText());
         assertEquals(204, request(admin, "DELETE", "/api/direcciones/" + propiaAdmin.get("id").asText(), null).statusCode());
@@ -180,6 +192,7 @@ class DemoApplicationTests {
 
     @Test
     void carritoPersisteCantidadesCalculaSubtotalYAislaSesiones() throws Exception {
+        autenticarCliente();
         assertEquals(0, contenido(request(cliente, "GET", "/api/carrito", null), 200).get("items").size());
         JsonNode agregado = contenido(request(cliente, "POST", "/api/carrito/items/" + disponible, "{\"cantidad\":1}"), 200);
         assertEquals(1, agregado.get("items").get(0).get("cantidad").asInt());
@@ -189,7 +202,7 @@ class DemoApplicationTests {
         assertEquals(2, contenido(request(cliente, "GET", "/api/carrito", null), 200).get("items").get(0).get("cantidad").asInt());
         assertEquals(1, lineas.count());
         assertEquals(4901.0, carritos.findAll().get(0).getSubtotal());
-        assertEquals(0, contenido(request(nuevoCliente(), "GET", "/api/carrito", null), 200).get("items").size());
+        assertEquals(403, request(nuevoCliente(), "GET", "/api/carrito", null).statusCode());
         JsonNode eliminado = contenido(request(cliente, "DELETE", "/api/carrito/items/" + disponible, null), 200);
         assertEquals(0, eliminado.get("items").size());
         assertEquals(0, eliminado.get("subtotal").asDouble());
@@ -198,6 +211,7 @@ class DemoApplicationTests {
 
     @Test
     void rechazaAgotadosCantidadesInvalidasYAcumulacionMayorAlStock() throws Exception {
+        autenticarCliente();
         assertEquals(409, request(cliente, "POST", "/api/carrito/items/" + agotado, "{\"cantidad\":1}").statusCode());
         assertEquals(400, request(cliente, "POST", "/api/carrito/items/" + disponible, "{\"cantidad\":0}").statusCode());
         assertEquals(400, request(cliente, "POST", "/api/carrito/items/" + disponible, "{}").statusCode());

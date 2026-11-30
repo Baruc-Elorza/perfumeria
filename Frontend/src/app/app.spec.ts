@@ -11,8 +11,10 @@ describe('Navegación', () => {
       providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()]
     });
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/carrito');
     const http = TestBed.inject(HttpTestingController);
+    const navegacion = harness.navigateByUrl('/carrito');
+    await vi.waitFor(() => http.expectOne('http://localhost:8080/api/auth/me').flush({ mensaje: '', email: 'cliente@example.test', administrador: false }));
+    await navegacion;
     http.expectOne('http://localhost:8080/api/carrito').flush({ items: [], subtotal: 0 });
     harness.detectChanges();
     expect(harness.routeNativeElement?.textContent).toContain('Mi carrito');

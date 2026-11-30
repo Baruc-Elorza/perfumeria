@@ -59,6 +59,15 @@ public class CompraController {
                         ));
             }
 
+            if (request.getCalle().trim().length() > 255
+                    || request.getColonia().trim().length() > 255
+                    || request.getCiudad().trim().length() > 255
+                    || !request.getCodigoPostal().matches("[0-9]{5}")
+                    || !request.getTelefono().matches("[0-9]{10}")) {
+                return ResponseEntity.badRequest().body(Map.of("error",
+                        "Verifica la dirección: máximo 255 caracteres por campo, código postal de 5 dígitos y teléfono de 10 dígitos."));
+            }
+
             Long carritoId =
                     (Long) session.getAttribute("carritoId");
 
