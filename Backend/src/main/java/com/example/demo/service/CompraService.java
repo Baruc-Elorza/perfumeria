@@ -27,13 +27,20 @@ public class CompraService {
     private final PagoService pagoService;
     private final UsuarioRepository usuarioRepository;
     private final com.example.demo.repository.PerfumeRepository perfumes;
+    private final CarritoService carritos;
+    private final CarritoCuentaService carritosCuenta;
 
-    public CompraService(PedidoRepository pedidoRepository, NotificacionCompraService notificacionCompraService, PagoService pagoService, UsuarioRepository usuarioRepository, com.example.demo.repository.PerfumeRepository perfumes) {
+    public CompraService(PedidoRepository pedidoRepository, NotificacionCompraService notificacionCompraService,
+                         PagoService pagoService, UsuarioRepository usuarioRepository,
+                         com.example.demo.repository.PerfumeRepository perfumes, CarritoService carritos,
+                         CarritoCuentaService carritosCuenta) {
         this.pedidoRepository = pedidoRepository;
         this.notificacionCompraService = notificacionCompraService;
         this.pagoService = pagoService;
         this.usuarioRepository = usuarioRepository;
         this.perfumes = perfumes;
+        this.carritos = carritos;
+        this.carritosCuenta = carritosCuenta;
     
     }
 
@@ -174,6 +181,7 @@ if (!metadataCoincide && !esPagoAntiguoVerificado) {
         // 5. Actualizar el pedido.
         pedido.setEstado(Pedido.EstadoPedido.PAGADO);
         pedidoRepository.save(pedido);
+        carritos.vaciar(carritosCuenta.obtenerOCrear(clienteEmail));
 
         // 6. Preparar los productos para la notificación HU-13.
         List<CompraParaNotificar.Producto> productosNotificacion =

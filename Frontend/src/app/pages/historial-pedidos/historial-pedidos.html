@@ -6,11 +6,17 @@
 
   <nav aria-label="Navegación principal" class="site-header__nav">
     <a routerLink="/" class="site-header__link">Volver al catálogo</a>
-    <a routerLink="/carrito" class="enlace-carrito site-header__link">Mi carrito</a>
   </nav>
   </div>
 </header>
 <main class="historial">
+  @if (compraExitosa) {
+    <section class="confirmacion-compra" role="status" aria-labelledby="confirmacion-compra-titulo">
+      <h2 id="confirmacion-compra-titulo">¡Compra exitosa!</h2>
+      <p>Tu pago fue confirmado. Gracias por tu compra.</p>
+      <a routerLink="/" class="boton-principal">Volver al catálogo</a>
+    </section>
+  }
   @if (mensajePedido) { <p class="mensaje-entrega" role="status">{{ mensajePedido }}</p> }
   @if (mensajeEntrega) {
   <p class="mensaje-entrega" role="status">

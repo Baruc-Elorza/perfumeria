@@ -6,6 +6,8 @@ import com.example.demo.model.Perfume;
 import com.example.demo.model.Usuario;
 import com.example.demo.notificaciones.NotificacionCompraRepository;
 import com.example.demo.repository.*;
+import com.example.demo.service.CarritoCuentaService;
+import com.example.demo.service.CarritoService;
 import com.example.demo.service.CompraService;
 import com.example.demo.service.PagoService;
 import com.stripe.model.PaymentIntent;
@@ -36,9 +38,12 @@ class StockCompraTests {
     @Autowired PedidoRepository pedidos;
     @Autowired UsuarioRepository usuarios;
     @Autowired NotificacionCompraRepository correos;
+    @Autowired CarritoCuentaService carritosCuenta;
+    @Autowired CarritoService carritos;
     @Autowired PagosPrueba pagos;
     private final String email = "stock@example.test";
     private Long perfumeId;
+    private Long carritoId;
 
     @TestConfiguration
     static class Config {
@@ -50,8 +55,13 @@ class StockCompraTests {
     }
     @BeforeEach
     void preparar() {
-        correos.deleteAll(); pedidos.deleteAll(); perfumes.deleteAll(); pagos.pagos.clear();
+        correos.deleteAll();
+        pedidos.deleteAll();
         if (!usuarios.existsByEmail(email)) usuarios.save(new Usuario("Cliente prueba", email, "hash_prueba"));
+        carritoId = carritosCuenta.obtenerOCrear(email);
+        carritos.vaciar(carritoId);
+        perfumes.deleteAll();
+        pagos.pagos.clear();
         perfumeId = perfume("Eros", 3);
     }
     private Long perfume(String nombre, int stock) {
@@ -89,6 +99,27 @@ class StockCompraTests {
         confirmar(p);
         assertEquals(2, stock(perfumeId));
         assertEquals(2, correos.count());
+    }
+    @Test
+    void pagoConfirmadoVaciaElCarritoDelCliente() throws Exception {
+        carritos.agregar(carritoId, perfumeId, 1);
+        Pedido p = pedido(linea(perfumeId, 1));
+        assertEquals(1, carritos.obtenerCarrito(carritoId).items().size());
+
+        confirmar(p);
+
+        assertTrue(carritos.obtenerCarrito(carritoId).items().isEmpty());
+        assertEquals(0, carritos.obtenerCarrito(carritoId).subtotal().compareTo(BigDecimal.ZERO));
+    }
+    @Test
+    void pagoNoConfirmadoConservaElCarritoDelCliente() throws Exception {
+        carritos.agregar(carritoId, perfumeId, 1);
+        Pedido p = pedido(linea(perfumeId, 1));
+        pagos.pagos.get("pi_stock_" + p.getId()).setStatus("requires_payment_method");
+
+        assertThrows(IllegalStateException.class, () -> confirmar(p));
+
+        assertEquals(1, carritos.obtenerCarrito(carritoId).items().size());
     }
     @Test
     void noDescuentaPagosPendientesNiPedidosCancelados() throws Exception {

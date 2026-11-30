@@ -35,12 +35,23 @@ interface RespuestaPedido {
       <header class="checkout-header site-header">
   <div class="site-header__inner">
         <h1 class="logo site-header__brand">PERFUMERÍA</h1>
+        @if (!compraExitosa) {
         <nav aria-label="Navegación de la página" class="site-header__nav">
 <a routerLink="/carrito" class="btn-regresar site-header__link">Volver al carrito</a>
   </nav>
+        }
   </div>
 </header>
 
+      @if (compraExitosa) {
+        <main class="checkout-success" role="status" aria-labelledby="checkout-success-title">
+          <section class="checkout-card">
+            <h1 id="checkout-success-title">¡Compra exitosa!</h1>
+            <p>Tu pago fue confirmado. Gracias por tu compra.</p>
+            <a routerLink="/" class="btn-success-catalogo">Volver al catálogo</a>
+          </section>
+        </main>
+      } @else {
       <main class="checkout-grid">
         <div class="left-column">
 
@@ -181,6 +192,7 @@ interface RespuestaPedido {
                 *ngIf="pedidoId && total > 0"
                 [monto]="total"
                 (cotizacionActualizada)="total = $event.total ?? total"
+                (compraConfirmada)="mostrarConfirmacionCompra()"
                 [pedidoId]="pedidoId">
               </app-pago>
             </div>
@@ -215,11 +227,13 @@ interface RespuestaPedido {
           </div>
         </section>
       </main>
+      }
     </div>
   `,})
 export class CheckoutComponent implements OnInit {
   pedidoId = '';
   total = 0;
+  compraExitosa = false;
   creandoPedido = false;
   mensaje = '';
 
@@ -242,6 +256,11 @@ export class CheckoutComponent implements OnInit {
   ngOnInit(): void {
     this.obtenerTotalCarrito();
     this.cargarDirecciones();
+  }
+
+  mostrarConfirmacionCompra(): void {
+    this.compraExitosa = true;
+    this.cdr.detectChanges();
   }
 
   cargarDirecciones(): void {

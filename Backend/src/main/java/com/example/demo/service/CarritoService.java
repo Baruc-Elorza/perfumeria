@@ -94,6 +94,15 @@ public class CarritoService {
         return actualizarSubtotal(carrito, productos);
     }
 
+    @Transactional
+    public CarritoRespuesta vaciar(Long id) {
+        if (id == null) return respuesta(List.of());
+        Carrito carrito = bloquear(id);
+        lineas.deleteAll(lineas.findByCarritoIdOrderByIdAsc(id));
+        carrito.setSubtotal(0);
+        return respuesta(List.of());
+    }
+
     private Carrito bloquear(Long id) {
         if (id == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El carrito está vacío.");
         return carritos.buscarParaActualizar(id).orElseThrow(() ->

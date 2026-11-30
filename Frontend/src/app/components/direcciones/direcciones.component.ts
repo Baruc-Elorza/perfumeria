@@ -15,7 +15,7 @@ import { DireccionService } from '../../services/direccion.service';
   <div class="site-header__inner">
         <h1 class="logo site-header__brand">PERFUMERÍA</h1>
         <nav aria-label="Navegación de la página" class="site-header__nav">
-<a routerLink="/checkout" class="btn-regresar site-header__link">Volver a procesar pago</a>
+<a routerLink="/" class="btn-regresar site-header__link">Volver al catálogo</a>
   </nav>
   </div>
 </header>

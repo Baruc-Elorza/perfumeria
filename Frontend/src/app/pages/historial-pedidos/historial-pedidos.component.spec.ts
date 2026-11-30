@@ -44,6 +44,8 @@ describe('Acciones de pedidos pendientes', () => {
     expect(fixture.nativeElement.querySelector('app-pago')).toBeNull();
     expect(fixture.nativeElement.querySelector('.acciones-pendientes')).toBeNull();
     expect(fixture.componentInstance.pedidos[0].estado).toBe('PAGADO');
+    expect(fixture.nativeElement.textContent).toContain('¡Compra exitosa!');
+    expect(fixture.nativeElement.querySelector('.confirmacion-compra a').getAttribute('href')).toBe('/');
     http.verify();
   });
 

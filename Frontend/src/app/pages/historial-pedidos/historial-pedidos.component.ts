@@ -23,6 +23,7 @@ export class HistorialPedidosComponent implements OnInit {
   confirmandoEntrega = false;
   mensajeEntrega = '';
   mensajePedido = '';
+  compraExitosa = false;
   pagoPendiente: Pedido | null = null;
   confirmacionCancelacion: string | null = null;
   cancelandoId: string | null = null;
@@ -148,7 +149,7 @@ confirmarRecepcion(pedido: Pedido): void {
   compraPagada(pedido: Pedido): void {
     this.pagoPendiente = null;
     this.pedidos = this.pedidos.map(p => p.id === pedido.id ? { ...p, estado: 'PAGADO' } : p);
-    this.mensajePedido = 'Pago confirmado. Tu pedido ya aparece como pagado.';
+    this.compraExitosa = true;
     this.cdr.detectChanges();
   }
 

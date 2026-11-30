@@ -28,4 +28,15 @@ describe('Checkout', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('muestra la confirmación y un enlace al catálogo tras completar el pago', () => {
+    component.mostrarConfirmacionCompra();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('¡Compra exitosa!');
+    const enlace = fixture.nativeElement.querySelector('.btn-success-catalogo');
+    expect(enlace.textContent.trim()).toBe('Volver al catálogo');
+    expect(enlace.getAttribute('href')).toBe('/');
+    expect(fixture.nativeElement.querySelector('.checkout-grid')).toBeNull();
+  });
 });

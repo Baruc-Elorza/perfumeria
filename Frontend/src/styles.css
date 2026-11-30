@@ -3,7 +3,7 @@
 .page-admin-usuarios header { display: flex; gap: 24px; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 24px; background: var(--color-white); border-bottom: 1px solid var(--color-border); }
 .page-admin-usuarios nav, .page-admin-usuarios .usuarios-acciones { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .page-admin-usuarios a { color: var(--color-gold-dark); }
-.page-admin-usuarios .usuarios-titulo { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.page-admin-usuarios .usuarios-titulo { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
 .page-admin-usuarios .usuarios-filtros { display: flex; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
 .page-admin-usuarios label { display: flex; flex-direction: column; gap: 8px; }
 .page-admin-usuarios input, .page-admin-usuarios select { padding: 10px; border: 1px solid var(--color-border); border-radius: 6px; font: inherit; max-width: 100%; }
@@ -3780,6 +3780,11 @@ input[type="file"] {
 .checkout-wrapper .detail-row .value { overflow-wrap: anywhere; text-align: right; min-width: 0; }
 .checkout-wrapper .section-title-bar, .dir-wrapper .form-header-title { flex-wrap: wrap; gap: 12px; }
 .checkout-wrapper .checkout-card, .dir-wrapper .dir-card { padding: 28px; }
+.checkout-wrapper .checkout-success { width: min(600px, calc(100% - 48px)); margin: 64px auto; text-align: center; }
+.checkout-wrapper .checkout-success .checkout-card { padding: clamp(24px, 5vw, 48px); }
+.checkout-wrapper .checkout-success h1 { margin: 0 0 12px; color: var(--color-success); font: 400 clamp(2rem, 5vw, 2.8rem)/1.15 var(--font-elegant); }
+.checkout-wrapper .btn-success-catalogo { display: inline-flex; align-items: center; justify-content: center; margin-top: 16px; padding: 12px 20px; border: 1px solid var(--color-black); border-radius: 6px; background: var(--color-black); color: white; font-size: .9rem; font-weight: 600; text-decoration: none; }
+.checkout-wrapper .btn-success-catalogo:hover { background: #30291c; color: var(--color-gold-light); }
 
 /* Cuenta e historial */
 .login-page { background: radial-gradient(ellipse at 20% 20%, #c5a25325, transparent 50%), #151513; padding: 48px 20px; }
@@ -3790,6 +3795,9 @@ input[type="file"] {
 .page-historial .pedido, .page-historial .vacio { border-color: var(--color-border); background: white; box-shadow: none; }
 .page-historial .boton-principal { background: var(--color-black); color: white; }
 .page-historial .etiqueta { color: var(--color-gold-dark); }
+.page-historial .confirmacion-compra { margin-bottom: 24px; padding: 28px; border: 1px solid var(--color-border); border-radius: 12px; background: white; text-align: center; }
+.page-historial .confirmacion-compra h2 { margin: 0 0 12px; color: var(--color-success); font: 400 1.8rem var(--font-elegant); }
+.page-historial .confirmacion-compra p { margin: 0 0 20px; }
 
 /* Administración: herramientas, formularios y tablas */
 .page-admin-perfumes .formulario { margin-bottom: 32px; padding: 30px; }
@@ -3800,6 +3808,7 @@ input[type="file"] {
 .page-admin-perfumes th, .page-admin-usuarios th { background: var(--color-gold-pale); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
 .page-admin-perfumes tbody tr:hover, .page-admin-usuarios tbody tr:hover { background: #fcfaf5; }
 .page-admin-usuarios .usuarios-titulo p { color: var(--color-text-secondary); }
+.page-admin-usuarios .usuarios-titulo > button { flex: 0 0 auto; align-self: center; height: 40px; padding: 8px 14px; font-size: .875rem; }
 .page-admin-usuarios .usuarios-filtros { padding: 22px; background: white; border: 1px solid var(--color-border); border-radius: 8px; align-items: end; }
 .page-admin-usuarios .usuarios-filtros label:first-child { flex: 1; min-width: min(100%, 220px); }
 .page-admin-usuarios .usuarios-tabla { border-radius: 8px; }
