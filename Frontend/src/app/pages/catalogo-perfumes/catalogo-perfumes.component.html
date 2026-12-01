@@ -15,14 +15,10 @@
       }
     }
   </nav>
-  <div class="catalogo-cuenta site-header__account">
-  @if (auth.usuario(); as usuario) {
-    <span class="cuenta-email site-header__email" [title]="usuario.email">{{ usuario.email }}</span>
-    <button type="button" class="back-link auth-button site-header__link" (click)="cerrarSesion()">Cerrar sesión</button>
-  } @else {
+  @if (!auth.usuario()) {
     <a routerLink="/login" class="back-link acceso-cuenta site-header__link">Iniciar sesión</a>
   }
-  </div>
+  <app-session-actions class="catalogo-cuenta site-header__account"></app-session-actions>
   </div>
 </header>
 <main class="container">

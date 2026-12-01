@@ -8,11 +8,12 @@ import { Perfume } from '../../models/perfume.model';
 import { PerfumeService } from '../../services/perfume.service';
 import { CarritoService } from '../../services/carrito.service';
 import { AuthService } from '../../services/auth.service';
+import { SessionActionsComponent } from '../../components/session-actions/session-actions.component';
 
 @Component({
   selector: 'app-catalogo-perfumes',
   standalone: true,
-  imports: [CurrencyPipe, FormsModule, RouterLink],
+  imports: [CurrencyPipe, FormsModule, RouterLink, SessionActionsComponent],
   templateUrl: './catalogo-perfumes.component.html',
 })
 export class CatalogoPerfumesComponent implements OnInit {
@@ -96,13 +97,6 @@ export class CatalogoPerfumesComponent implements OnInit {
     const limites = marco.getBoundingClientRect();
     marco.style.setProperty('--zoom-x', `${(evento.clientX - limites.left) / limites.width * 100}%`);
     marco.style.setProperty('--zoom-y', `${(evento.clientY - limites.top) / limites.height * 100}%`);
-  }
-
-  cerrarSesion(): void {
-    this.auth.cerrarSesion().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => void this.router.navigate(['/']),
-      error: () => this.auth.usuario.set(null),
-    });
   }
 
   buscar(texto: string): void {

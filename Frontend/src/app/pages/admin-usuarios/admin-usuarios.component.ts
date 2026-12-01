@@ -6,11 +6,12 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { UsuarioAdmin } from '../../models/usuario-admin.model';
 import { UsuarioAdminService } from '../../services/usuario-admin.service';
 import { AuthService } from '../../services/auth.service';
+import { SessionActionsComponent } from '../../components/session-actions/session-actions.component';
 
 @Component({
   selector: 'app-admin-usuarios',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, SessionActionsComponent],
   templateUrl: './admin-usuarios.component.html'
 })
 export class AdminUsuariosComponent {

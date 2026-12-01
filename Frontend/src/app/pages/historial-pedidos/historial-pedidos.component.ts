@@ -4,12 +4,13 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { CotizacionPago } from '../../services/pago.service';
 import { PagoComponent } from '../pago/pago.component';
+import { SessionActionsComponent } from '../../components/session-actions/session-actions.component';
 import { Pedido, PedidoService } from '../../services/pedido.service';
 
 @Component({
   selector: 'app-historial-pedidos',
   standalone: true,
-  imports: [CommonModule, CurrencyPipe, DatePipe, RouterLink, PagoComponent],
+  imports: [CommonModule, CurrencyPipe, DatePipe, RouterLink, PagoComponent, SessionActionsComponent],
   templateUrl: './historial-pedidos.html',
 })
 export class HistorialPedidosComponent implements OnInit {

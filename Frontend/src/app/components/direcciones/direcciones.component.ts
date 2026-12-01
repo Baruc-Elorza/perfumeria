@@ -4,11 +4,12 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Direccion } from '../../models/direccion.model';
 import { DireccionService } from '../../services/direccion.service';
+import { SessionActionsComponent } from '../session-actions/session-actions.component';
 
 @Component({
   selector: 'app-direcciones',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, SessionActionsComponent],
   template: `
     <div class="dir-wrapper">
       <header class="dir-header site-header">
@@ -17,6 +18,7 @@ import { DireccionService } from '../../services/direccion.service';
         <nav aria-label="Navegación de la página" class="site-header__nav">
 <a routerLink="/" class="btn-regresar site-header__link">Volver al catálogo</a>
   </nav>
+  <app-session-actions class="site-header__account"></app-session-actions>
   </div>
 </header>
 

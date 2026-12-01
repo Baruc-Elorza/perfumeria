@@ -5,11 +5,12 @@ import { RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PerfumeService } from '../../services/perfume.service';
 import { Perfume } from '../../models/perfume.model';
+import { SessionActionsComponent } from '../../components/session-actions/session-actions.component';
 
 @Component({
   selector: 'app-admin-perfumes',
   standalone: true,
-  imports: [CurrencyPipe, FormsModule, RouterLink],
+  imports: [CurrencyPipe, FormsModule, RouterLink, SessionActionsComponent],
   templateUrl: './admin-perfumes.component.html',
 })
 export class AdminPerfumesComponent implements OnInit {

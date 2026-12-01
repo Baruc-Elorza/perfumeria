@@ -139,6 +139,7 @@ class DemoApplicationTests {
         JsonNode sesion = contenido(request(cliente, "POST", "/api/auth/login",
                 "{\"email\":\"admin@test.example\",\"contrasenia\":\"test12345\"}"), 200);
         assertTrue(sesion.get("administrador").asBoolean());
+        assertEquals("Admin", sesion.get("nombre").asText());
         String datos = "{\"nombre\":\"Prueba\",\"marca\":\"Marca prueba\",\"descripcion\":\"Aroma fresco\",\"ml\":100,\"concentracion\":\"EDP\",\"precio\":100,\"stock\":3}";
         JsonNode creado = contenido(request(cliente, "POST", "/api/perfumes", datos), 200);
         assertEquals("Marca prueba", creado.get("marca").asText());
@@ -173,6 +174,9 @@ class DemoApplicationTests {
         JsonNode login = contenido(request(comprador, "POST", "/api/auth/login",
                 "{\"email\":\"comprador@test.example\",\"contrasenia\":\"test12345\"}"), 200);
         assertFalse(login.get("administrador").asBoolean());
+        assertEquals("Comprador", login.get("nombre").asText());
+        assertEquals("Comprador", contenido(request(comprador, "GET", "/api/auth/me", null), 200)
+                .get("nombre").asText());
         assertEquals(403, request(comprador, "POST", "/api/perfumes", datos).statusCode());
         JsonNode carrito = contenido(request(comprador, "POST", "/api/carrito/items/" + id,
                 "{\"cantidad\":1}"), 200);

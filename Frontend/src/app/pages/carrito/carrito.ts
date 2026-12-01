@@ -6,9 +6,10 @@ import { Observable } from 'rxjs';
 import { CarritoService } from '../../services/carrito.service';
 import { CarritoRespuesta, LineaCarrito } from '../../models/carrito.model';
 import { CompraService } from '../../services/compra.service';
+import { SessionActionsComponent } from '../../components/session-actions/session-actions.component';
 
 @Component({
-  imports: [CurrencyPipe, RouterLink],
+  imports: [CurrencyPipe, RouterLink, SessionActionsComponent],
   selector: 'app-carrito',
   standalone: true,
   templateUrl: './carrito.html',

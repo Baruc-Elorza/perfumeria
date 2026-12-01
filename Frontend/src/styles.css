@@ -2442,7 +2442,6 @@ input[type="file"] {
 .page-catalogo .tarjeta { display: flex; flex-direction: column; }
 .page-catalogo .imagen-catalogo { width: 100%; height: 210px; object-fit: contain; border-radius: 8px; margin-bottom: 20px; }
 .page-catalogo .tarjeta .product-info { flex: 1; }
-.page-catalogo .auth-button { border: 0; background: transparent; font: inherit; cursor: pointer; }
 
 /* Migrado de src/app/pages/historial-pedidos/historial-pedido.css; limitado a .page-historial. */
 .page-historial {
@@ -3717,11 +3716,9 @@ input[type="file"] {
 }
 
 /* Catálogo: presentación y navegación */
-.page-catalogo .catalogo-nav, .page-catalogo .catalogo-cuenta { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; }
+.page-catalogo .catalogo-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 22px; }
 .page-catalogo .catalogo-cuenta { gap: 14px; }
-.page-catalogo .cuenta-email { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; color: #bab4a8; }
-.page-catalogo .catalogo-cuenta .acceso-cuenta { border: 1px solid #a48a54; border-radius: 4px; padding: 9px 16px; }
-.page-catalogo .auth-button { padding: 6px 0; min-height: 36px; }
+.page-catalogo .acceso-cuenta { border: 1px solid #a48a54; border-radius: 4px; padding: 9px 16px; }
 .page-catalogo .catalogo-admin { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; padding: 12px max(24px, calc((100vw - 1200px) / 2)); background: #eee9df; font-size: .82rem; }
 .page-catalogo .catalogo-admin span { font-size: .65rem; letter-spacing: .14em; color: #675c46; }
 .page-catalogo .catalogo-admin a:hover { text-decoration: underline; }
@@ -4005,7 +4002,7 @@ html:has(.detalle-perfume[open]) { overflow: hidden; }
   outline: 2px solid var(--color-gold-light, #e3c987);
   outline-offset: 3px;
 }
-.site-header .site-header__inner .site-header__email {
+.site-header .site-header__inner .site-header__name {
   display: block;
   min-width: 0;
   max-width: 250px;
@@ -4016,6 +4013,11 @@ html:has(.detalle-perfume[open]) { overflow: hidden; }
   font: 400 .875rem/1.5 var(--font-primary, system-ui, sans-serif);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.site-header .site-header__inner .site-header__session-error {
+  color: #ffd2cd;
+  font-size: .75rem;
+  line-height: 1.4;
 }
 @media (max-width: 1000px) {
   .site-header .site-header__inner { flex-wrap: wrap; gap: 8px 20px; }
@@ -4032,7 +4034,7 @@ html:has(.detalle-perfume[open]) { overflow: hidden; }
   .site-header .site-header__inner .site-header__nav { flex: 0 1 auto; width: 100%; margin: 0; justify-content: flex-start; gap: 4px; }
   .site-header .site-header__inner .site-header__account { flex: 0 1 auto; width: 100%; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
   .site-header .site-header__inner .site-header__link { padding: 10px; font-size: .95rem; }
-  .site-header .site-header__inner .site-header__email { max-width: 100%; }
+  .site-header .site-header__inner .site-header__name { max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .site-header .site-header__inner .site-header__link { transition: none; }

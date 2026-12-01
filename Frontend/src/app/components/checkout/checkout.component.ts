@@ -13,6 +13,7 @@ import { CarritoService } from '../../services/carrito.service';
 import { PagoComponent } from '../../pages/pago/pago.component';
 import { Direccion } from '../../models/direccion.model';
 import { DireccionService } from '../../services/direccion.service';
+import { SessionActionsComponent } from '../session-actions/session-actions.component';
 
 interface RespuestaPedido {
   pedidoId: string;
@@ -28,7 +29,8 @@ interface RespuestaPedido {
     CurrencyPipe,
     RouterLink,
     FormsModule,
-    PagoComponent
+    PagoComponent,
+    SessionActionsComponent
   ],
   template: `
     <div class="checkout-wrapper">
@@ -40,6 +42,7 @@ interface RespuestaPedido {
 <a routerLink="/carrito" class="btn-regresar site-header__link">Volver al carrito</a>
   </nav>
         }
+        <app-session-actions class="site-header__account"></app-session-actions>
   </div>
 </header>
 

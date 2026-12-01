@@ -3,11 +3,12 @@ import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Pedido, PedidoService } from '../../services/pedido.service';
+import { SessionActionsComponent } from '../../components/session-actions/session-actions.component';
 
 @Component({
   selector: 'app-admin-pedidos',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink],
+  imports: [CurrencyPipe, DatePipe, FormsModule, RouterLink, SessionActionsComponent],
   templateUrl: './admin-pedidos.component.html',
 })
 export class AdminPedidosComponent implements OnInit {

@@ -36,7 +36,7 @@ public class AuthController {
             @NotBlank String contrasenia
     ) {}
 
-    public record LoginResponse(String mensaje, String email, boolean administrador) {}
+    public record LoginResponse(String mensaje, String email, String nombre, boolean administrador) {}
 
     @PostMapping("/login")
     public ResponseEntity<?> login(
@@ -81,6 +81,7 @@ public class AuthController {
                 new LoginResponse(
                         "Inicio de sesión correcto",
                         authentication.getName(),
+                        usuarios.findByEmail(authentication.getName()).orElseThrow().getNombre(),
                         esAdministrador(authentication)
                 )
         );
@@ -92,6 +93,7 @@ public class AuthController {
         return ResponseEntity.ok(new LoginResponse(
                 "Sesión activa",
                 usuario.getUsername(),
+                usuarios.findByEmail(usuario.getUsername()).orElseThrow().getNombre(),
                 usuario.getAuthorities().stream().anyMatch(authority -> authority.getAuthority().equals("ROLE_ADMIN"))));
     }
 
@@ -105,7 +107,7 @@ public class AuthController {
         SecurityContextHolder.clearContext();
 
         return ResponseEntity.ok(
-                new LoginResponse("Sesión cerrada", "", false)
+                new LoginResponse("Sesión cerrada", "", "", false)
         );
     }
 

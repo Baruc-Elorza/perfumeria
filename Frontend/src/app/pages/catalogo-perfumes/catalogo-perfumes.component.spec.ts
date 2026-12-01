@@ -84,7 +84,7 @@ describe('Catálogo y búsqueda', () => {
     expect(dialog.querySelector('.detalle-imagen img').src).toContain('/perfume.jpg');
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     dialog.querySelector('.checkout').click();
-    http.expectOne('http://localhost:8080/api/auth/me').flush({ mensaje: '', email: 'cliente@example.test', administrador: false });
+    http.expectOne('http://localhost:8080/api/auth/me').flush({ mensaje: '', email: 'cliente@example.test', nombre: 'Cliente', administrador: false });
     const compra = http.expectOne('http://localhost:8080/api/carrito/items/1');
     expect(compra.request.method).toBe('POST');
     compra.flush({ items: [], subtotal: 2450 });
@@ -131,7 +131,7 @@ describe('Catálogo y búsqueda', () => {
 
   it('oculta las compras del administrador en catálogo y detalle y bloquea la acción', async () => {
     const { fixture, http, consulta } = crear();
-    TestBed.inject(AuthService).usuario.set({ mensaje: '', email: 'admin@example.test', administrador: true });
+    TestBed.inject(AuthService).usuario.set({ mensaje: '', email: 'admin@example.test', nombre: 'Administrador', administrador: true });
     (await consulta('')).flush(perfumes);
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelectorAll('.checkout').length).toBe(0);
