@@ -46,23 +46,33 @@ export class AdminPedidosComponent implements OnInit {
   }
 
   guardarGuia(pedido: Pedido): void {
-    const numeroGuia = (this.guias[pedido.id] ?? '').trim();
-    if (!numeroGuia || this.guardandoId) return;
+  const numeroGuia = (this.guias[pedido.id] ?? '').trim();
 
-    this.guardandoId = pedido.id;
-    this.error = '';
-    this.mensaje = '';
-    this.pedidoService.actualizarGuia(pedido.id, numeroGuia).subscribe({
-      next: actualizado => {
-        this.pedidos = this.pedidos.map(item => item.id === actualizado.id ? actualizado : item);
-        this.guias[actualizado.id] = actualizado.numeroGuia ?? '';
-        this.guardandoId = null;
-        this.mensaje = `El pedido ${actualizado.id} quedó marcado como enviado.`;
-      },
-      error: err => {
-        this.guardandoId = null;
-        this.error = err.error?.message || 'No se pudo guardar el número de guía.';
-      },
-    });
-  }
+  if (!numeroGuia || this.guardandoId) return;
+
+  this.guardandoId = pedido.id;
+  this.error = '';
+  this.mensaje = '';
+
+  this.pedidoService.actualizarGuia(pedido.id, numeroGuia).subscribe({
+    next: actualizado => {
+      this.pedidos = this.pedidos.map(item =>
+        item.id === actualizado.id ? actualizado : item
+      );
+
+      this.guias[actualizado.id] = actualizado.numeroGuia ?? '';
+
+      this.guardandoId = null;
+      this.mensaje = `El pedido ${actualizado.id} quedó marcado como enviado.`;
+
+      this.cdr.detectChanges();
+    },
+    error: err => {
+      this.guardandoId = null;
+      this.error = err.error?.message || 'No se pudo guardar el número de guía.';
+
+      this.cdr.detectChanges();
+    },
+  });
+}
 }

@@ -14,6 +14,7 @@ export interface Pedido {
   id: string;
   estado: string;
   numeroGuia?: string | null;
+  fechaEnvio?: string | null;
   clienteEmail: string;
   fechaCreacion: string;
   clienteNombre: string;

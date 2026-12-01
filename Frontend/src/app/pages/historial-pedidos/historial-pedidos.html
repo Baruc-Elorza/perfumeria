@@ -154,18 +154,29 @@
               </div>
 
               @if (pedido.numeroGuia) {
-                <section class="guia-envio" aria-label="Seguimiento del envío">
-                  <span class="dato-label">NÚMERO DE GUÍA</span>
-                  <strong>{{ pedido.numeroGuia }}</strong>
-                  <p>Tu paquete ya fue enviado. Usa este número en el sitio de la paquetería para seguirlo.</p>
-                </section>
-              }
+  <section class="guia-envio" aria-label="Seguimiento del envío">
+    <span class="dato-label">NÚMERO DE GUÍA</span>
+    <strong>{{ pedido.numeroGuia }}</strong>
+
+    @if (pedido.fechaEnvio) {
+      <p>
+        <span class="dato-label">FECHA DE ENVÍO</span>
+        <strong>{{ pedido.fechaEnvio | date:'dd/MM/yyyy':'UTC' }}</strong>
+      </p>
+    }
+
+    <p>
+      Tu paquete ya fue enviado. Usa este número en el sitio
+      de la paquetería DHL para seguirlo.
+    </p>
+  </section>
+}
               @if (pedido.estado === 'ENVIADO') {
                 <section class="confirmacion-entrega">
                   <h4>¿Ya recibiste tu pedido?</h4>
                   <p>
-                    Confirma únicamente si recibiste el paquete y los productos
-                    están en buenas condiciones.
+                    Confirma únicamente cuando recibas el paquete.
+                    
                   </p>
 
                   <button

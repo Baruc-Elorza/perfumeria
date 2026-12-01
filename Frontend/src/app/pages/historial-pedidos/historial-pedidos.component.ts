@@ -93,7 +93,7 @@ verDetalle(pedido: Pedido): void {
 
 confirmarRecepcion(pedido: Pedido): void {
   const confirmar = window.confirm(
-    `¿Confirmas que recibiste el pedido ${pedido.id} en buenas condiciones?`
+    `¿Confirmas que ya recibiste tu pedido #${pedido.id}?`
   );
 
   if (!confirmar) {

@@ -2,9 +2,12 @@ package com.example.demo.controller;
 
 import com.example.demo.model.Pedido;
 import com.example.demo.repository.PedidoRepository;
+import com.example.demo.model.Envio;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import java.sql.Date;
+import java.time.LocalDate;
 
 import java.util.List;
 import java.util.Map;
@@ -82,19 +85,43 @@ public class PedidoController {
     }
 
     @PatchMapping("/{id}/guia")
-    public ResponseEntity<?> guardarGuia(
-            @PathVariable Long id,
-            @Valid @RequestBody GuiaRequest request) {
-        Pedido pedido = pedidoRepository.findById(id).orElse(null);
-        if (pedido == null) return ResponseEntity.notFound().build();
-        if (pedido.getEstado() != Pedido.EstadoPedido.PAGADO
-                && pedido.getEstado() != Pedido.EstadoPedido.ENVIADO) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("message", "Solo se puede registrar una guía para pedidos pagados."));
-        }
-        pedido.setEstado(Pedido.EstadoPedido.ENVIADO);
-        return ResponseEntity.ok(pedidoRepository.save(pedido));
+public ResponseEntity<?> guardarGuia(
+        @PathVariable Long id,
+        @Valid @RequestBody GuiaRequest request) {
+
+    Pedido pedido = pedidoRepository.findById(id).orElse(null);
+
+    if (pedido == null) {
+        return ResponseEntity.notFound().build();
     }
+
+    if (pedido.getEstado() != Pedido.EstadoPedido.PAGADO
+            && pedido.getEstado() != Pedido.EstadoPedido.ENVIADO) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("message",
+                        "Solo se puede registrar una guía para pedidos pagados."));
+    }
+
+    // Obtener el envío existente o crear uno nuevo.
+    Envio envio = pedido.getEnvio();
+
+    if (envio == null) {
+        envio = new Envio();
+        pedido.setEnvio(envio);
+    }
+
+    // Guardar el número de guía.
+    envio.setNumeroGuia(request.numeroGuia().trim());
+if (envio.getFechaEnvio() == null) {
+    envio.setFechaEnvio(Date.valueOf(LocalDate.now()));
+}
+
+    // Actualizar el estado del pedido.
+    pedido.setEstado(Pedido.EstadoPedido.ENVIADO);
+
+    // Guardar el pedido y su envío.
+    return ResponseEntity.ok(pedidoRepository.save(pedido));
+}
 
     public record GuiaRequest(@NotBlank @Size(max = 100) String numeroGuia) {}
 }

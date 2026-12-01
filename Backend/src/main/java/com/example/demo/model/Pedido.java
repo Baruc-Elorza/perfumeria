@@ -46,9 +46,12 @@ public class Pedido {
     private BigDecimal total;
     private BigDecimal costoEnvio = BigDecimal.ZERO;
 
-    @OneToOne
-    @JoinColumn(name= "id_envio", nullable = true, columnDefinition = "BIGINT")
-    private Envio envio;
+    @OneToOne(cascade = {
+        jakarta.persistence.CascadeType.PERSIST,
+        jakarta.persistence.CascadeType.MERGE
+})
+@JoinColumn(name= "id_envio", nullable = true, columnDefinition = "BIGINT")
+private Envio envio;
 
     @ElementCollection
     @CollectionTable(name = "pedido_productos", joinColumns = @JoinColumn(name = "pedido_id", columnDefinition = "BIGINT"))
@@ -128,8 +131,24 @@ public class Pedido {
     public BigDecimal getSubtotal() { return subtotal; }
     public void setSubtotal(BigDecimal subtotal) { this.subtotal = subtotal; }
 
-    public Envio getEnvio() { return envio; }
-    public void setEnvio(Envio envio) { this.envio = envio; }
+    public Envio getEnvio() {
+    return envio;
+}
+
+
+public String getNumeroGuia() {
+    return envio == null ? null : envio.getNumeroGuia();
+}
+
+public void setEnvio(Envio envio) {
+    this.envio = envio;
+}
+
+public String getFechaEnvio() {
+    return envio == null || envio.getFechaEnvio() == null
+            ? null
+            : envio.getFechaEnvio().toString();
+}
 
     public BigDecimal getDescuento() { return descuento; }
     public void setDescuento(BigDecimal descuento) { this.descuento = descuento; }
