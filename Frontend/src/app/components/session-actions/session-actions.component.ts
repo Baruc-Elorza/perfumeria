@@ -1,13 +1,15 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-session-actions',
   standalone: true,
+  imports: [RouterLink],
   template: `
     @if (auth.usuario(); as usuario) {
+      <a routerLink="/mi-cuenta" class="site-header__link">Mi cuenta</a>
       <span class="site-header__name" [title]="usuario.nombre">{{ usuario.nombre }}</span>
       <button
         type="button"

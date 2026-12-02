@@ -15,6 +15,26 @@ export class AdminPedidosComponent implements OnInit {
   private readonly pedidoService = inject(PedidoService);
   private readonly cdr = inject(ChangeDetectorRef);
 
+  pendienteEliminar: string | null = null;
+  eliminandoId: string | null = null;
+
+  eliminarPedido(pedido: Pedido): void {
+    if (this.eliminandoId || this.guardandoId) return;
+    this.eliminandoId = pedido.id; this.error = ''; this.mensaje = '';
+    this.pedidoService.eliminarDeAdministracion(pedido.id).subscribe({
+      next: () => {
+        this.pedidos = this.pedidos.filter(p => p.id !== pedido.id);
+        this.pendienteEliminar = null; this.eliminandoId = null;
+        this.mensaje = 'Pedido eliminado de la lista de administración.';
+        this.cdr.detectChanges();
+      },
+      error: err => {
+        this.error = err.error?.message || 'No se pudo eliminar el pedido.';
+        this.eliminandoId = null; this.cdr.detectChanges();
+      }
+    });
+  }
+
   pedidos: Pedido[] = [];
   guias: Record<string, string> = {};
   guardandoId: string | null = null;
@@ -27,6 +47,8 @@ export class AdminPedidosComponent implements OnInit {
   }
 
   cargarPedidos(): void {
+    if (this.guardandoId || this.eliminandoId) return;
+    this.pendienteEliminar = null;
     this.cargando = true;
     this.error = '';
     this.pedidoService.obtenerPedidosParaEnvio().subscribe({
@@ -48,7 +70,7 @@ export class AdminPedidosComponent implements OnInit {
   guardarGuia(pedido: Pedido): void {
   const numeroGuia = (this.guias[pedido.id] ?? '').trim();
 
-  if (!numeroGuia || this.guardandoId) return;
+  if (!numeroGuia || numeroGuia.length > 100 || this.guardandoId || this.eliminandoId || pedido.estado === 'ENTREGADO') return;
 
   this.guardandoId = pedido.id;
   this.error = '';

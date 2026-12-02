@@ -30,6 +30,11 @@ public class Pedido {
     @Enumerated(EnumType.STRING)
     private EstadoPedido estado;
 
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean ocultoAdmin;
+
+    public void ocultarParaAdmin() { ocultoAdmin = true; }
+
     @CreationTimestamp
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private Instant fechaCreacion;

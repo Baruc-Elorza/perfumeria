@@ -12,6 +12,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class GestionPedidoService {
+    @Transactional
+    public void eliminarDeAdministracion(Long id) {
+        Pedido pedido = pedidos.bloquearPorId(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "El pedido no existe."));
+        pedido.ocultarParaAdmin();
+    }
+
     private final PedidoRepository pedidos;
     private final PagoService pagos;
     private final CompraService compras;

@@ -31,5 +31,7 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
     Optional<Pedido> findByIdAndClienteEmail(Long id, String clienteEmail);
 
+    List<Pedido> findByOcultoAdminFalseAndEstadoInOrderByFechaCreacionDesc(Collection<Pedido.EstadoPedido> estados);
+
     List<Pedido> findByEstadoInOrderByFechaCreacionDesc(Collection<Pedido.EstadoPedido> estados);
 }

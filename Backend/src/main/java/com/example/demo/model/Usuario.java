@@ -19,7 +19,7 @@ public class Usuario {
     private String nombre;
 
     @NotBlank(message = "El correo es obligatorio")
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String email;
 
     @NotBlank(message = "La contraseña es obligtoria")

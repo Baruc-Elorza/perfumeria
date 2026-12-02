@@ -53,6 +53,10 @@ export class PedidoService {
     return this.http.get<Pedido[]>(`${this.apiUrl}/admin`, { withCredentials: true });
   }
 
+  eliminarDeAdministracion(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/admin/${encodeURIComponent(id)}`, { withCredentials: true });
+  }
+
   actualizarGuia(id: string, numeroGuia: string): Observable<Pedido> {
     return this.http.patch<Pedido>(
       `${this.apiUrl}/${encodeURIComponent(id)}/guia`,

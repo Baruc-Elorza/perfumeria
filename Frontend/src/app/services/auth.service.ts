@@ -30,6 +30,12 @@ export class AuthService {
     );
   }
 
+  actualizarCuenta(nombre: string, email: string): Observable<{ mensaje: string }> {
+    return this.http.put<{ mensaje: string }>(`${this.api}/cuenta`,
+      { nombre: nombre.trim(), email: email.trim().toLowerCase() }, { withCredentials: true })
+      .pipe(tap(() => this.usuario.set(null)));
+  }
+
   solicitarRecuperacion(email: string): Observable<{ mensaje: string }> {
     return this.http.post<{ mensaje: string }>(`${this.api}/auth/recuperacion/solicitar`,
       { email: email.trim().toLowerCase() });

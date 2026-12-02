@@ -79,9 +79,15 @@ public class PedidoController {
 
     @GetMapping("/admin")
     public List<Pedido> obtenerPedidosParaEnvio() {
-        return pedidoRepository.findByEstadoInOrderByFechaCreacionDesc(List.of(
+        return pedidoRepository.findByOcultoAdminFalseAndEstadoInOrderByFechaCreacionDesc(List.of(
                 Pedido.EstadoPedido.PAGADO,
-                Pedido.EstadoPedido.ENVIADO));
+                Pedido.EstadoPedido.ENVIADO, Pedido.EstadoPedido.ENTREGADO));
+    }
+
+    @DeleteMapping("/admin/{id}")
+    public ResponseEntity<Void> eliminarDeAdministracion(@PathVariable Long id) {
+        gestionPedidos.eliminarDeAdministracion(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/{id}/guia")
