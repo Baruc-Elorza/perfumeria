@@ -41,6 +41,11 @@ export class AdminPerfumesComponent implements OnInit {
 
   ngOnInit(): void { this.cargarPerfumes(); }
 
+  capitalizarPalabras(valor: string): string {
+    return valor.replace(/(^|\s)(\p{L})/gu, (_coincidencia, espacio: string, letra: string) =>
+      espacio + letra.toLocaleUpperCase('es-MX'));
+  }
+
   nombreCategoria(categoria: Perfume['categoria']): string {
     switch (categoria) {
       case 'HOMBRE': return 'Hombre';
@@ -88,8 +93,8 @@ export class AdminPerfumesComponent implements OnInit {
 
   guardarPerfume(formulario: NgForm): void {
     if (this.guardando() || this.cargando()) return;
-    const datos = { ...this.nuevoPerfume, nombre: this.nuevoPerfume.nombre.trim(),
-      marca: this.nuevoPerfume.marca.trim() };
+    const datos = { ...this.nuevoPerfume, nombre: this.capitalizarPalabras(this.nuevoPerfume.nombre.trim()),
+      marca: this.capitalizarPalabras(this.nuevoPerfume.marca.trim()) };
     if (formulario.invalid || !datos.nombre || !datos.marca || datos.precio == null
       || !Number.isFinite(datos.precio) || datos.precio < 0.01 || datos.stock == null
       || !Number.isInteger(datos.stock) || datos.stock < 0 || !['HOMBRE', 'MUJER', 'UNISEX'].includes(datos.categoria ?? '')
