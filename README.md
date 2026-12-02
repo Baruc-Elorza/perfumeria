@@ -57,7 +57,7 @@ Abre http://localhost:4200. El catálogo está en `/` y el carrito en `/carrito`
 
 La tabla actual del catálogo es `perfume`. La tabla antigua `perfumes` se conserva. Si tiene registros, revisa y ejecuta manualmente [docs/migrar-perfumes.sql](docs/migrar-perfumes.sql) después del primer arranque. El script solo copia cuando la tabla nueva está vacía; no borra tablas ni sobrescribe productos.
 
-`Perfume` admite nombre, marca, precio, stock, imagenUrl, descripcion y las notas notasTop, notasMiddle y notasBase.
+`Perfume` admite nombre, marca, categoría (Hombre, Mujer o Unisex), precio, stock, imagenUrl, descripcion, presentación y concentración, además de las notas notasTop, notasMiddle y notasBase. El catálogo permite filtrar por categoría y combinar el filtro con la búsqueda por nombre.
 
 Para crear un perfume de ejemplo, con el backend activo:
 

@@ -46,6 +46,16 @@
     <input id="busqueda" type="search" name="busqueda" [ngModel]="textoBusqueda"
       (ngModelChange)="buscar($event)" placeholder="Ej. Sauvage" autocomplete="off">
   </section>
+  <nav class="catalogo-categorias" aria-label="Categorías de perfumes">
+    @for (categoria of categorias; track categoria.valor) {
+      <button type="button" class="categoria-filtro"
+        [class.activa]="categoriaSeleccionada() === categoria.valor"
+        [attr.aria-pressed]="categoriaSeleccionada() === categoria.valor"
+        (click)="seleccionarCategoria(categoria.valor)">
+        {{ categoria.etiqueta }}
+      </button>
+    }
+  </nav>
 
   @if (errorCompra()) { <p class="estado error" role="alert">{{ errorCompra() }}</p> }
   @if (cargando()) {
@@ -58,7 +68,7 @@
   } @else {
     <section aria-label="Resultados" aria-live="polite">
       @if (!perfumesFiltrados().length) {
-        <p class="estado">{{ textoBusqueda.trim() ? 'No se encontraron perfumes con ese nombre.' : 'Aún no hay perfumes en el catálogo.' }}</p>
+        <p class="estado">{{ textoBusqueda.trim() && categoriaSeleccionada() === 'TODOS' ? 'No se encontraron perfumes con ese nombre.' : categoriaSeleccionada() !== 'TODOS' ? 'No se encontraron perfumes en esta categoría y búsqueda.' : 'Aún no hay perfumes en el catálogo.' }}</p>
       }
       <div class="rejilla">
         @for (perfume of perfumesFiltrados(); track perfume.id) {
@@ -73,6 +83,7 @@
             <div class="product-info">
               <p class="perfume-marca">{{ perfume.marca }}</p>
               <h2><button type="button" class="nombre-perfume">{{ perfume.nombre }}</button></h2>
+              @if (perfume.categoria) { <p class="categoria-perfume">{{ nombreCategoria(perfume.categoria) }}</p> }
               @if (perfume.descripcion) { <p>{{ perfume.descripcion }}</p> }
               @if (perfume.notasTop) { <p><strong>Aroma inicial:</strong> {{ perfume.notasTop }}</p> }
               @if (perfume.notasMiddle) { <p><strong>Aroma de cuerpo:</strong> {{ perfume.notasMiddle }}</p> }
@@ -124,9 +135,10 @@
           @if (perfume.descripcion?.trim()) {
             <p class="detalle-descripcion">{{ perfume.descripcion }}</p>
           }
-          @if (perfume.ml || perfume.concentracion || perfume.notasTop?.trim() || perfume.notasMiddle?.trim() || perfume.notasBase?.trim()) {
+          @if (perfume.ml || perfume.categoria || perfume.concentracion || perfume.notasTop?.trim() || perfume.notasMiddle?.trim() || perfume.notasBase?.trim()) {
             <dl class="detalle-ficha">
               @if (perfume.ml) { <div><dt>Presentación</dt><dd>{{ perfume.ml }} ml</dd></div> }
+              @if (perfume.categoria) { <div><dt>Categoría</dt><dd>{{ nombreCategoria(perfume.categoria) }}</dd></div> }
               @if (perfume.concentracion) { <div><dt>Concentración</dt><dd>{{ perfume.concentracion }}</dd></div> }
               @if (perfume.notasTop?.trim()) { <div><dt>Aroma inicial</dt><dd>{{ perfume.notasTop }}</dd></div> }
               @if (perfume.notasMiddle?.trim()) { <div><dt>Aroma de cuerpo</dt><dd>{{ perfume.notasMiddle }}</dd></div> }

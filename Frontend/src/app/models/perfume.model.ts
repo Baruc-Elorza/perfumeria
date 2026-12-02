@@ -1,4 +1,7 @@
+export type CategoriaPerfume = 'HOMBRE' | 'MUJER' | 'UNISEX';
+
 export interface Perfume {
+  categoria?: CategoriaPerfume | null;
   id?: number;
   nombre: string;
   marca: string;

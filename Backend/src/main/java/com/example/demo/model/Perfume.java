@@ -34,6 +34,16 @@ public class Perfume {
     @Enumerated(EnumType.STRING)
     private concentracionEnum concentracion;
 
+    public enum Categoria {
+        HOMBRE,
+        MUJER,
+        UNISEX
+    }
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 8)
+    private Categoria categoria;
+
     @Column(length = 500)
     private String notasTop;
     
@@ -86,6 +96,9 @@ public class Perfume {
 
     public concentracionEnum getConcentracion() { return concentracion; }
     public void setConcentracion(concentracionEnum concentracion) { this.concentracion = concentracion; }
+
+    public Categoria getCategoria() { return categoria; }
+    public void setCategoria(Categoria categoria) { this.categoria = categoria; }
 
     public String getMarca() { return marca; }
     public void setMarca(String marca) { this.marca = marca; }

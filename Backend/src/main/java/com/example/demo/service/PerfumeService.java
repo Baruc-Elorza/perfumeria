@@ -73,6 +73,9 @@ public class PerfumeService {
                 || datos.getStock() == null || datos.getStock() < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El precio mínimo es $0.01 MXN y las existencias deben ser no negativas.");
         }
+        if (datos.getCategoria() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona la categoría del perfume.");
+        }
         if (datos.getMl() != null && datos.getMl() < 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los mililitros deben ser mayores que cero.");
         }
@@ -88,6 +91,7 @@ public class PerfumeService {
         destino.setMarca(datos.getMarca().trim());
         destino.setMl(datos.getMl());
         destino.setConcentracion(datos.getConcentracion());
+        destino.setCategoria(datos.getCategoria());
         destino.setNotasTop(datos.getNotasTop());
         destino.setNotasMiddle(datos.getNotasMiddle());
         destino.setNotasBase(datos.getNotasBase());

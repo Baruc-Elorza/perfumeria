@@ -24,6 +24,14 @@
         <label>Precio (MXN) *<input type="number" name="precio" [(ngModel)]="nuevoPerfume.precio" required min="0.01" step="0.01" aria-describedby="precio-ayuda"><small id="precio-ayuda">El precio mínimo es $0.01 MXN.</small></label>
         <label>Existencias *<input type="number" name="stock" [(ngModel)]="nuevoPerfume.stock" required min="0" step="1"></label>
         <label>Mililitros (ml)<input type="number" name="ml" [(ngModel)]="nuevoPerfume.ml" min="1" max="2147483647" step="1" placeholder="Ej. 100"></label>
+        <label>Categoría *
+          <select name="categoria" [(ngModel)]="nuevoPerfume.categoria" required>
+            <option [ngValue]="null" disabled>Selecciona una categoría</option>
+            <option value="HOMBRE">Hombre</option>
+            <option value="MUJER">Mujer</option>
+            <option value="UNISEX">Unisex</option>
+          </select>
+        </label>
         <label>Concentración
           <select name="concentracion" [(ngModel)]="nuevoPerfume.concentracion">
             <option [ngValue]="null">Sin especificar</option>
@@ -58,6 +66,7 @@
     <section class="estado product-info" aria-label="Detalle del perfume">
       <h2>{{ producto.nombre }} — {{ producto.marca }}</h2>
       @if (producto.ml) { <p>Presentación: {{ producto.ml }} ml</p> }
+      <p>Categoría: {{ nombreCategoria(producto.categoria) }}</p>
       @if (producto.concentracion) { <p>Concentración: {{ producto.concentracion }}</p> }
       <p>{{ producto.descripcion || 'Sin descripción.' }}</p>
       <p>{{ producto.precio | currency:'MXN':'symbol-narrow' }} MXN · Existencias: {{ producto.stock }}</p>
@@ -79,11 +88,12 @@
       <div class="tabla">
         <table>
           <caption class="sr-only">Perfumes registrados y acciones de administración</caption>
-          <thead><tr><th scope="col">Nombre</th><th scope="col">Marca</th><th scope="col">Precio</th><th scope="col">Existencias</th><th scope="col">Acciones</th></tr></thead>
+          <thead><tr><th scope="col">Nombre</th><th scope="col">Marca</th><th scope="col">Categoría</th><th scope="col">Precio</th><th scope="col">Existencias</th><th scope="col">Acciones</th></tr></thead>
           <tbody>
             @for (producto of perfumes(); track producto.id) {
               <tr>
                 <td>{{ producto.nombre }}</td><td>{{ producto.marca }}</td>
+                <td>{{ nombreCategoria(producto.categoria) }}</td>
                 <td>{{ producto.precio | currency:'MXN':'symbol-narrow' }}</td><td>{{ producto.stock }}</td>
                 <td><div class="acciones">
                   <button type="button" [disabled]="guardando()" (click)="detalle.set(producto)">Ver detalle</button>

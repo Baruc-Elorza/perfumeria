@@ -1,10 +1,10 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, DestroyRef, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, map, of, startWith, switchMap, timer } from 'rxjs';
-import { Perfume } from '../../models/perfume.model';
+import { CategoriaPerfume, Perfume } from '../../models/perfume.model';
 import { PerfumeService } from '../../services/perfume.service';
 import { CarritoService } from '../../services/carrito.service';
 import { AuthService } from '../../services/auth.service';
@@ -17,7 +17,19 @@ import { SessionActionsComponent } from '../../components/session-actions/sessio
   templateUrl: './catalogo-perfumes.component.html',
 })
 export class CatalogoPerfumesComponent implements OnInit {
-  readonly perfumesFiltrados = signal<Perfume[]>([]);
+  private readonly resultadosBusqueda = signal<Perfume[]>([]);
+  readonly categoriaSeleccionada = signal<CategoriaPerfume | 'TODOS'>('TODOS');
+  readonly categorias: { valor: CategoriaPerfume | 'TODOS'; etiqueta: string }[] = [
+    { valor: 'TODOS', etiqueta: 'Todos' },
+    { valor: 'HOMBRE', etiqueta: 'Hombre' },
+    { valor: 'MUJER', etiqueta: 'Mujer' },
+    { valor: 'UNISEX', etiqueta: 'Unisex' },
+  ];
+  readonly perfumesFiltrados = computed(() => {
+    const seleccion = this.categoriaSeleccionada();
+    const productos = this.resultadosBusqueda();
+    return seleccion === 'TODOS' ? productos : productos.filter(perfume => perfume.categoria === seleccion);
+  });
   readonly cargando = signal(true);
   readonly errorCarga = signal(false);
   readonly agregando = signal<number | null>(null);
@@ -62,7 +74,7 @@ export class CatalogoPerfumesComponent implements OnInit {
       }),
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(resultado => {
-      this.perfumesFiltrados.set(resultado.perfumes);
+      this.resultadosBusqueda.set(resultado.perfumes);
       this.errorCarga.set(resultado.error);
       this.cargando.set(false);
     });
@@ -102,6 +114,14 @@ export class CatalogoPerfumesComponent implements OnInit {
   buscar(texto: string): void {
     this.textoBusqueda = texto;
     this.cambios.next(texto.trim());
+  }
+
+  seleccionarCategoria(categoria: CategoriaPerfume | 'TODOS'): void {
+    this.categoriaSeleccionada.set(categoria);
+  }
+
+  nombreCategoria(categoria: CategoriaPerfume | null | undefined): string {
+    return this.categorias.find(opcion => opcion.valor === categoria)?.etiqueta ?? 'Sin clasificar';
   }
 
   comprar(perfume: Perfume): void {

@@ -6,8 +6,8 @@ import { Router, provideRouter } from '@angular/router';
 import { CatalogoPerfumesComponent } from './catalogo-perfumes.component';
 
 const perfumes = [
-  { id: 1, nombre: 'Sauvage', marca: 'Dior', precio: 2450, stock: 3 },
-  { id: 2, nombre: 'Eros', marca: 'Versace', precio: 2100, stock: 0 }
+  { id: 1, nombre: 'Sauvage', marca: 'Dior', precio: 2450, stock: 3, categoria: 'HOMBRE' as const },
+  { id: 2, nombre: 'Eros', marca: 'Versace', precio: 2100, stock: 0, categoria: 'UNISEX' as const }
 ];
 
 describe('Catálogo y búsqueda', () => {
@@ -65,6 +65,33 @@ describe('Catálogo y búsqueda', () => {
     expect(fixture.nativeElement.querySelectorAll('.tarjeta').length).toBe(2);
     http.verify();
   });
+
+  it('filtra por categoría y conserva el filtro de nombre al cambiar de categoría', async () => {
+    const { fixture, http, consulta } = crear();
+    (await consulta('')).flush([
+      ...perfumes,
+      { id: 3, nombre: 'Libre', marca: 'Yves Saint Laurent', precio: 3000, stock: 2, categoria: 'MUJER' as const }
+    ]);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelectorAll('.tarjeta').length).toBe(3);
+
+    const botones = fixture.nativeElement.querySelectorAll('.categoria-filtro');
+    botones[2].click();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelectorAll('.tarjeta').length).toBe(1);
+    expect(fixture.nativeElement.querySelector('.tarjeta').textContent).toContain('Libre');
+    expect(botones[2].getAttribute('aria-pressed')).toBe('true');
+
+    fixture.componentInstance.buscar('sau');
+    (await consulta('sau')).flush([perfumes[0]]);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelectorAll('.tarjeta').length).toBe(0);
+    botones[1].click();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelectorAll('.tarjeta').length).toBe(1);
+    expect(fixture.nativeElement.querySelector('.tarjeta').textContent).toContain('Sauvage');
+    http.verify();
+  });
   it('abre el detalle desde la imagen, muestra la ficha completa y permite comprar', async () => {
     const { fixture, http, consulta } = crear();
     const producto = { ...perfumes[0], imagenUrl: '/perfume.jpg', descripcion: 'Fragancia fresca.',
@@ -78,7 +105,7 @@ describe('Catálogo y búsqueda', () => {
     expect(dialog.querySelector('.checkout').disabled).toBe(true);
     http.expectOne('http://localhost:8080/api/perfumes/1').flush(producto);
     await fixture.whenStable();
-    for (const texto of ['Sauvage', 'Dior', 'Fragancia fresca.', '100 ml', 'EDP', 'Bergamota', 'Lavanda', 'Cedro']) {
+    for (const texto of ['Sauvage', 'Dior', 'Fragancia fresca.', '100 ml', 'Hombre', 'EDP', 'Bergamota', 'Lavanda', 'Cedro']) {
       expect(dialog.textContent).toContain(texto);
     }
     expect(dialog.querySelector('.detalle-imagen img').src).toContain('/perfume.jpg');
@@ -107,7 +134,8 @@ describe('Catálogo y búsqueda', () => {
     dialog.querySelector('.estado button').click();
     http.expectOne('http://localhost:8080/api/perfumes/2').flush(perfumes[1]);
     await fixture.whenStable();
-    expect(dialog.querySelector('.detalle-ficha')).toBeNull();
+    expect(dialog.querySelector('.detalle-ficha')?.textContent).toContain('Unisex');
+    expect(dialog.querySelectorAll('.detalle-ficha dt').length).toBe(1);
     expect(dialog.querySelector('.detalle-descripcion')).toBeNull();
     expect(dialog.textContent).not.toContain('No especificad');
     expect(dialog.querySelector('.checkout').disabled).toBe(true);

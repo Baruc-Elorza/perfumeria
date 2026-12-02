@@ -3742,6 +3742,11 @@ input[type="file"] {
 .page-catalogo .buscador { display: flex; gap: 16px; align-items: center; padding: 18px 0; margin-bottom: 26px; border-block: 1px solid var(--color-border); }
 .page-catalogo .buscador label { margin: 0; font-size: .8rem; font-weight: 500; }
 .page-catalogo .buscador input { width: min(100%, 420px); }
+.page-catalogo .catalogo-categorias { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 28px; }
+.page-catalogo .categoria-filtro { padding: 9px 18px; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-text); background: transparent; font: inherit; cursor: pointer; }
+.page-catalogo .categoria-filtro:hover, .page-catalogo .categoria-filtro.activa { border-color: var(--color-gold-dark); color: var(--color-black); background: var(--color-gold-light); }
+.page-catalogo .categoria-filtro:focus-visible { outline: 3px solid var(--color-gold-dark); outline-offset: 2px; }
+.page-catalogo .categoria-perfume { display: inline-block; padding: 4px 10px; border: 1px solid var(--color-border); border-radius: 999px; color: #716a5e; font-size: .75rem; letter-spacing: .04em; }
 .page-catalogo .rejilla { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 24px; }
 .page-catalogo .tarjeta { padding: 18px; border: 1px solid var(--color-border); background: white; border-radius: 8px; box-shadow: none; transition: border-color .2s, box-shadow .2s; min-width: 0; }
 .page-catalogo .tarjeta:hover { border-color: #bea779; box-shadow: 0 12px 25px #271b0a0a; }

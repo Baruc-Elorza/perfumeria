@@ -140,9 +140,10 @@ class DemoApplicationTests {
                 "{\"email\":\"admin@test.example\",\"contrasenia\":\"test12345\"}"), 200);
         assertTrue(sesion.get("administrador").asBoolean());
         assertEquals("Admin", sesion.get("nombre").asText());
-        String datos = "{\"nombre\":\"Prueba\",\"marca\":\"Marca prueba\",\"descripcion\":\"Aroma fresco\",\"ml\":100,\"concentracion\":\"EDP\",\"precio\":100,\"stock\":3}";
+        String datos = "{\"nombre\":\"Prueba\",\"marca\":\"Marca prueba\",\"descripcion\":\"Aroma fresco\",\"ml\":100,\"concentracion\":\"EDP\",\"categoria\":\"HOMBRE\",\"precio\":100,\"stock\":3}";
         JsonNode creado = contenido(request(cliente, "POST", "/api/perfumes", datos), 200);
         assertEquals("Marca prueba", creado.get("marca").asText());
+        assertEquals("HOMBRE", creado.get("categoria").asText());
         String id = creado.get("id").asText();
         JsonNode editado = contenido(request(cliente, "PUT", "/api/perfumes/" + id,
                 datos.replace("Prueba", "Editado")), 200);
@@ -151,6 +152,11 @@ class DemoApplicationTests {
         assertEquals("Aroma fresco", detalle.get("descripcion").asText());
         assertEquals(100, detalle.get("ml").asInt());
         assertEquals("EDP", detalle.get("concentracion").asText());
+        assertEquals("HOMBRE", detalle.get("categoria").asText());
+        assertEquals(400, request(cliente, "POST", "/api/perfumes",
+                datos.replace(",\"categoria\":\"HOMBRE\"", "")).statusCode());
+        assertEquals(400, request(cliente, "POST", "/api/perfumes",
+                datos.replace("\"categoria\":\"HOMBRE\"", "\"categoria\":\"OTRO\"")).statusCode());
         for (String concentracion : java.util.List.of("EDC", "EDT", "EDP", "PARFUM")) {
             JsonNode presentacion = contenido(request(cliente, "POST", "/api/perfumes",
                     datos.replace("EDP", concentracion)), 200);
