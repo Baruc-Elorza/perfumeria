@@ -28,7 +28,7 @@ describe('Presentación, concentración y categoría en administración', () => 
     ml.value = '100'; ml.dispatchEvent(new Event('input'));
     const select = fixture.nativeElement.querySelector('select[name="concentracion"]');
     expect(select.multiple).toBe(false);
-    expect(Array.from(select.options).map((o: any) => o.textContent.trim())).toEqual(['Sin especificar', 'EDC', 'EDT', 'EDP', 'PARFUM']);
+    expect(Array.from(select.options).map((o: any) => o.textContent.trim())).toEqual(['Selecciona una concentración', 'EDC', 'EDT', 'EDP', 'PARFUM']);
     select.value = 'EDC'; select.dispatchEvent(new Event('change'));
     const categoria = fixture.nativeElement.querySelector('select[name="categoria"]');
     categoria.value = 'HOMBRE'; categoria.dispatchEvent(new Event('change'));

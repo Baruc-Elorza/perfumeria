@@ -59,7 +59,7 @@ class PreciosPedidoTests {
         correos.deleteAll(); pedidos.deleteAll(); perfumes.deleteAll();
         pagos.intents.clear(); pagos.cancelados = 0; pagos.fallar = false;
         if (!usuarios.existsByEmail(email)) usuarios.save(new com.example.demo.model.Cliente("Cliente", email, "hash_prueba"));
-        Perfume p = new Perfume(); p.setNombre("Eros"); p.setMarca("Versace"); p.setCategoria(Perfume.Categoria.HOMBRE); p.setPrecio(1500.0); p.setStock(3);
+        Perfume p = new Perfume(); p.setNombre("Eros"); p.setMarca("Versace"); p.setCategoria(Perfume.Categoria.HOMBRE); p.setMl(100); p.setConcentracion(Perfume.concentracionEnum.EDP); p.setPrecio(1500.0); p.setStock(3);
         perfumeId = perfumes.save(p).getId();
     }
     private Pedido pedido() {

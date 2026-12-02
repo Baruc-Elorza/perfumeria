@@ -165,14 +165,13 @@ class DemoApplicationTests {
         }
         assertEquals(400, request(cliente, "POST", "/api/perfumes", datos.replace("\"ml\":100", "\"ml\":0")).statusCode());
         assertEquals(400, request(cliente, "POST", "/api/perfumes", datos.replace("\"ml\":100", "\"ml\":-1")).statusCode());
-        String sinPresentacion = datos.replace("\"ml\":100", "\"ml\":null");
-        JsonNode sinMl = contenido(request(cliente, "POST", "/api/perfumes", sinPresentacion), 200);
-        assertTrue(sinMl.get("ml").isNull());
-        JsonNode actualizadoSinMl = contenido(request(cliente, "PUT", "/api/perfumes/" + id, sinPresentacion), 200);
-        assertTrue(actualizadoSinMl.get("ml").isNull());
-        JsonNode sinCampoMl = contenido(request(cliente, "POST", "/api/perfumes",
-                datos.replace("\"ml\":100,", "")), 200);
-        assertTrue(sinCampoMl.get("ml").isNull());
+        for (String campo : java.util.List.of("\"ml\":100", "\"concentracion\":\"EDP\"", "\"categoria\":\"HOMBRE\"")) {
+            String nombreCampo = campo.substring(0, campo.indexOf(':'));
+            for (String invalido : java.util.List.of(datos.replace(campo, nombreCampo + ":null"), datos.replace(campo + ",", ""))) {
+                assertEquals(400, request(cliente, "POST", "/api/perfumes", invalido).statusCode());
+                assertEquals(400, request(cliente, "PUT", "/api/perfumes/" + id, invalido).statusCode());
+            }
+        }
 
         HttpClient comprador = nuevoCliente();
         request(comprador, "POST", "/api/usuarios/registro",

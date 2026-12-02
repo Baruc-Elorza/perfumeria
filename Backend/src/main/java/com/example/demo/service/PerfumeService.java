@@ -76,7 +76,10 @@ public class PerfumeService {
         if (datos.getCategoria() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona la categoría del perfume.");
         }
-        if (datos.getMl() != null && datos.getMl() < 1) {
+        if (datos.getConcentracion() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selecciona la concentración del perfume.");
+        }
+        if (datos.getMl() == null || datos.getMl() < 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los mililitros deben ser mayores que cero.");
         }
         validarLongitud(datos.getNombre(), 255);

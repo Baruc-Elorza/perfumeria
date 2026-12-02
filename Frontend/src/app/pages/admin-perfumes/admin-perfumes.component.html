@@ -21,9 +21,9 @@
       <div class="campos">
         <label>Nombre *<input name="nombre" [(ngModel)]="nuevoPerfume.nombre" required maxlength="255"></label>
         <label>Marca *<input name="marca" [(ngModel)]="nuevoPerfume.marca" required maxlength="255"></label>
-        <label>Precio (MXN) *<input type="number" name="precio" [(ngModel)]="nuevoPerfume.precio" required min="0.01" step="0.01" aria-describedby="precio-ayuda"><small id="precio-ayuda">El precio mínimo es $0.01 MXN.</small></label>
-        <label>Existencias *<input type="number" name="stock" [(ngModel)]="nuevoPerfume.stock" required min="0" step="1"></label>
-        <label>Mililitros (ml)<input type="number" name="ml" [(ngModel)]="nuevoPerfume.ml" min="1" max="2147483647" step="1" placeholder="Ej. 100"></label>
+        <label>Precio (MXN) *<input type="number" name="precio" (focus)="limpiarCero('precio')" [(ngModel)]="nuevoPerfume.precio" required min="0.01" step="0.01" aria-describedby="precio-ayuda"><small id="precio-ayuda">El precio mínimo es $0.01 MXN.</small></label>
+        <label>Existencias *<input type="number" name="stock" (focus)="limpiarCero('stock')" [(ngModel)]="nuevoPerfume.stock" required min="0" step="1"></label>
+        <label>Mililitros (ml) *<input type="number" name="ml" [(ngModel)]="nuevoPerfume.ml" required min="1" max="2147483647" step="1" placeholder="Ej. 100"></label>
         <label>Categoría *
           <select name="categoria" [(ngModel)]="nuevoPerfume.categoria" required>
             <option [ngValue]="null" disabled>Selecciona una categoría</option>
@@ -32,9 +32,9 @@
             <option value="UNISEX">Unisex</option>
           </select>
         </label>
-        <label>Concentración
-          <select name="concentracion" [(ngModel)]="nuevoPerfume.concentracion">
-            <option [ngValue]="null">Sin especificar</option>
+        <label>Concentración *
+          <select name="concentracion" [(ngModel)]="nuevoPerfume.concentracion" required>
+            <option [ngValue]="null" disabled>Selecciona una concentración</option>
             <option value="EDC">EDC</option>
             <option value="EDT">EDT</option>
             <option value="EDP">EDP</option>
@@ -42,7 +42,25 @@
           </select>
         </label>
         <label class="ancho">Descripción<textarea name="descripcion" [(ngModel)]="nuevoPerfume.descripcion" maxlength="500" rows="3"></textarea></label>
-        <label class="ancho">URL de imagen<input type="url" name="imagenUrl" [(ngModel)]="nuevoPerfume.imagenUrl" maxlength="255" placeholder="https://ejemplo.com/perfume.jpg"></label>
+        <label class="ancho">URL de imagen<input type="url" name="imagenUrl" [(ngModel)]="nuevoPerfume.imagenUrl" (ngModelChange)="estadoImagen.set(null)" maxlength="255" placeholder="https://ejemplo.com/perfume.jpg"></label>
+        @if (nuevoPerfume.imagenUrl?.trim()) {
+          <div class="ancho imagen-vista-previa" aria-label="Vista previa de imagen">
+            @if (urlVistaPrevia; as url) {
+              @for (src of [url]; track src) {
+                <img [src]="src" alt="Vista previa del perfume"
+                  [hidden]="estadoImagen()?.url === src && estadoImagen()?.estado === 'error'"
+                  (load)="actualizarEstadoImagen(src, 'lista')" (error)="actualizarEstadoImagen(src, 'error')">
+                @if (estadoImagen()?.url !== src) {
+                  <p role="status">Cargando vista previa...</p>
+                } @else if (estadoImagen()?.estado === 'error') {
+                  <p role="status">No se pudo cargar la imagen. Revisa que el enlace sea público y apunte directamente a una imagen.</p>
+                }
+              }
+            } @else {
+              <p role="status">Introduce una URL completa que comience con https:// o http:// para ver la imagen.</p>
+            }
+          </div>
+        }
         <label>Aroma inicial<input name="notasTop" [(ngModel)]="nuevoPerfume.notasTop" maxlength="500"></label>
         <label>Aroma de cuerpo<input name="notasMiddle" [(ngModel)]="nuevoPerfume.notasMiddle" maxlength="255"></label>
         <label>Aroma final<input name="notasBase" [(ngModel)]="nuevoPerfume.notasBase" maxlength="255"></label>

@@ -23,8 +23,21 @@ export class AdminPerfumesComponent implements OnInit {
   readonly mensaje = signal('');
   readonly pendienteEliminar = signal<Perfume | null>(null);
   readonly detalle = signal<Perfume | null>(null);
+  readonly estadoImagen = signal<{ url: string; estado: 'lista' | 'error' } | null>(null);
   editandoId: number | null = null;
-  nuevoPerfume: Perfume = this.vacio();
+
+  get urlVistaPrevia(): string {
+    const valor = this.nuevoPerfume.imagenUrl?.trim() ?? '';
+    try {
+      const url = new URL(valor);
+      return ['https:', 'http:'].includes(url.protocol) ? valor : '';
+    } catch { return ''; }
+  }
+
+  actualizarEstadoImagen(url: string, estado: 'lista' | 'error'): void {
+    if (url === this.urlVistaPrevia) this.estadoImagen.set({ url, estado });
+  }
+  nuevoPerfume: Omit<Perfume, 'precio' | 'stock'> & { precio: number | null; stock: number | null } = this.vacio();
 
   ngOnInit(): void { this.cargarPerfumes(); }
 
@@ -42,6 +55,10 @@ export class AdminPerfumesComponent implements OnInit {
       imagenUrl: '', notasTop: '', notasMiddle: '', notasBase: '' };
   }
 
+  limpiarCero(campo: 'precio' | 'stock'): void {
+    if (this.nuevoPerfume[campo] === 0) this.nuevoPerfume[campo] = null;
+  }
+
   cargarPerfumes(): void {
     this.cargando.set(true);
     this.error.set('');
@@ -53,6 +70,7 @@ export class AdminPerfumesComponent implements OnInit {
 
   editar(perfume: Perfume, formulario: NgForm): void {
     if (this.guardando() || perfume.id == null) return;
+    this.estadoImagen.set(null);
     this.editandoId = perfume.id;
     this.nuevoPerfume = { ...perfume };
     formulario.resetForm(this.nuevoPerfume);
@@ -62,6 +80,7 @@ export class AdminPerfumesComponent implements OnInit {
   }
 
   cancelar(formulario: NgForm): void {
+    this.estadoImagen.set(null);
     this.editandoId = null;
     this.nuevoPerfume = this.vacio();
     formulario.resetForm(this.nuevoPerfume);
@@ -73,17 +92,19 @@ export class AdminPerfumesComponent implements OnInit {
       marca: this.nuevoPerfume.marca.trim() };
     if (formulario.invalid || !datos.nombre || !datos.marca || datos.precio == null
       || !Number.isFinite(datos.precio) || datos.precio < 0.01 || datos.stock == null
-      || !Number.isInteger(datos.stock) || datos.stock < 0 || !datos.categoria) {
-      this.error.set('Completa nombre, marca y categoría, un precio mínimo de $0.01 MXN y existencias enteras no negativas.');
+      || !Number.isInteger(datos.stock) || datos.stock < 0 || !['HOMBRE', 'MUJER', 'UNISEX'].includes(datos.categoria ?? '')
+      || !['EDC', 'EDT', 'EDP', 'PARFUM'].includes(datos.concentracion ?? '')) {
+      this.error.set('Completa nombre, marca, categoría y concentración, un precio mínimo de $0.01 MXN y existencias enteras no negativas.');
       return;
     }
-    if (datos.ml != null && (!Number.isInteger(datos.ml) || datos.ml < 1 || datos.ml > 2147483647)) {
+    if (datos.ml == null || !Number.isInteger(datos.ml) || datos.ml < 1 || datos.ml > 2147483647) {
       this.error.set('Los mililitros deben ser un número entero mayor que cero.');
       return;
     }
+    const payload: Perfume = { ...datos, precio: datos.precio, stock: datos.stock };
     const editando = this.editandoId !== null;
-    const solicitud = this.editandoId === null ? this.servicio.agregarPerfume(datos)
-      : this.servicio.actualizarPerfume(this.editandoId, datos);
+    const solicitud = this.editandoId === null ? this.servicio.agregarPerfume(payload)
+      : this.servicio.actualizarPerfume(this.editandoId, payload);
     this.guardando.set(true);
     this.error.set('');
     this.mensaje.set('');
