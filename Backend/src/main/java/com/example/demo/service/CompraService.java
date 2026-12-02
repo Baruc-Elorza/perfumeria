@@ -45,6 +45,19 @@ public class CompraService {
     }
 
     @Transactional
+    public Pedido crearPedidoConDireccion(String email, com.example.demo.model.Direccion direccion, CarritoRespuesta carrito) {
+        Pedido pedido = crearPedidoPendiente(email, direccion.getCalle(), direccion.getColonia(),
+                direccion.getCiudad(), direccion.getCodigoPostal(), direccion.getTelefono(), carrito);
+        String calle = direccion.getCalle()
+                + (direccion.getNumeroExterior() == null || direccion.getNumeroExterior().isBlank() ? "" : " #" + direccion.getNumeroExterior())
+                + (direccion.getNumeroInterior() == null || direccion.getNumeroInterior().isBlank() ? "" : " Int. " + direccion.getNumeroInterior());
+        pedido.setDireccionEnvio(calle + ", " + direccion.getColonia() + ", " + direccion.getCiudad()
+                + ", " + direccion.getEstado() + ", C.P. " + direccion.getCodigoPostal()
+                + (direccion.getReferencias() == null || direccion.getReferencias().isBlank() ? "" : ". Referencias: " + direccion.getReferencias()));
+        return pedido;
+    }
+
+    @Transactional
     public Pedido crearPedidoPendiente(
         String clienteEmail,
         String calle,

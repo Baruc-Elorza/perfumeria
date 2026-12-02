@@ -22,7 +22,7 @@ public class Direccion {
     private Usuario usuario;
 
     @NotBlank(message = "La calle es obligatoria")
-    @Size(max = 255, message = "El campo no debe superar 255 caracteres")
+    @Size(min = 3, max = 255, message = "El campo debe tener entre 3 y 255 caracteres")
     private String calle;
 
     @Size(max = 255, message = "El campo no debe superar 255 caracteres")
@@ -31,15 +31,15 @@ public class Direccion {
     private String numeroInterior;
 
     @NotBlank(message = "La colonia es obligatoria")
-    @Size(max = 255, message = "El campo no debe superar 255 caracteres")
+    @Size(min = 3, max = 255, message = "El campo debe tener entre 3 y 255 caracteres")
     private String colonia;
 
     @NotBlank(message = "La ciudad es obligatoria")
-    @Size(max = 255, message = "El campo no debe superar 255 caracteres")
+    @Size(min = 3, max = 255, message = "El campo debe tener entre 3 y 255 caracteres")
     private String ciudad;
 
     @NotBlank(message = "El estado es obligatorio")
-    @Size(max = 255, message = "El campo no debe superar 255 caracteres")
+    @Size(min = 3, max = 255, message = "El campo debe tener entre 3 y 255 caracteres")
     private String estado;
 
     @NotBlank(message = "El código postal es obligatorio")
@@ -50,6 +50,7 @@ public class Direccion {
     @Size(max = 255, message = "El campo no debe superar 255 caracteres")
     private String referencias;
 
+    @NotBlank(message = "El teléfono de contacto es obligatorio")
     @Column(length = 10)
     @Pattern(regexp = "[0-9]{10}", message = "El teléfono debe tener diez dígitos")
     private String telefono;

@@ -41,20 +41,53 @@
             <p>{{ pedido.clienteEmail }}</p>
             <p class="direccion">{{ pedido.destinatarioEnvio || pedido.clienteEmail }} · {{ pedido.direccionEnvio }}</p>
             <p>Teléfono: {{ pedido.telefono }}</p>
-            <ul>
-              @for (producto of pedido.productos; track $index) {
-                <li>{{ producto.nombre }} · {{ producto.cantidad }} unidades</li>
-              }
-            </ul>
             <strong>{{ pedido.total | currency:'MXN':'symbol':'1.2-2' }}</strong>
           </div>
+          <details class="detalle-envio">
+            <summary>Ver detalle de compra</summary>
+            <dl>
+              <dt>Fecha de compra</dt><dd>{{ pedido.fechaCreacion | date:'d MMM y, HH:mm' }}</dd>
+              <dt>Comprador</dt><dd>{{ pedido.clienteNombre }}</dd>
+              <dt>Correo</dt><dd>{{ pedido.clienteEmail }}</dd>
+              <dt>Destinatario</dt><dd>{{ pedido.destinatarioEnvio }}</dd>
+              <dt>Dirección de envío</dt><dd>{{ pedido.direccionEnvio }}</dd>
+              <dt>Teléfono</dt><dd>{{ pedido.telefono || 'No proporcionado' }}</dd>
+              <dt>Estado</dt><dd>{{ pedido.estado }}</dd>
+              <dt>Guía</dt><dd>{{ pedido.numeroGuia || 'Sin asignar' }}</dd>
+              @if (pedido.fechaEnvio) { <dt>Fecha de envío</dt><dd>{{ pedido.fechaEnvio | date:'d MMM y' }}</dd> }
+            </dl>
+            <div class="tabla-productos-envio">
+              <table>
+                <caption>Productos comprados</caption>
+                <thead><tr><th>Perfume</th><th>Marca</th><th>Unidades</th><th>Precio unitario</th><th>Importe</th></tr></thead>
+                <tbody>
+                  @for (producto of pedido.productos; track $index) {
+                    <tr><td>{{ producto.nombre }}</td><td>{{ producto.marca }}</td><td>{{ producto.cantidad }}</td>
+                      <td>{{ producto.precioUnitario | currency:'MXN':'symbol':'1.2-2' }}</td>
+                      <td>{{ producto.precioUnitario * producto.cantidad | currency:'MXN':'symbol':'1.2-2' }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <dl>
+              <dt>Subtotal</dt><dd>{{ pedido.subtotal | currency:'MXN':'symbol':'1.2-2' }}</dd>
+              <dt>Costo de envío</dt><dd>{{ (pedido.costoEnvio ?? 0) | currency:'MXN':'symbol':'1.2-2' }}</dd>
+              <dt>Descuento</dt><dd>{{ pedido.descuento | currency:'MXN':'symbol':'1.2-2' }}</dd>
+              <dt>Total pagado</dt><dd><strong>{{ pedido.total | currency:'MXN':'symbol':'1.2-2' }}</strong></dd>
+            </dl>
+          </details>
           @if (pedido.estado !== 'ENTREGADO') {
           <form class="form-guia" (ngSubmit)="guardarGuia(pedido)">
             <label [for]="'guia-' + pedido.id">Número de guía</label>
             <input [id]="'guia-' + pedido.id" [name]="'guia-' + pedido.id"
               [ngModel]="guias[pedido.id]" (ngModelChange)="guias[pedido.id] = $event"
-              maxlength="100" required placeholder="Ej. 1234567890">
-            <button type="submit" [disabled]="!guias[pedido.id]?.trim() || guardandoId !== null || eliminandoId !== null">
+              #guiaCampo="ngModel" minlength="10" maxlength="39" pattern="[A-Za-z0-9]{10,39}"
+              [attr.aria-describedby]="'guia-ayuda-' + pedido.id" required placeholder="Ej. AB1234567890">
+            <small [id]="'guia-ayuda-' + pedido.id">De 10 a 39 letras o números, sin espacios ni símbolos.</small>
+            @if (guiaCampo.invalid && (guiaCampo.dirty || guiaCampo.touched)) {
+              <p role="alert">Introduce una guía alfanumérica de 10 a 39 caracteres.</p>
+            }
+            <button type="submit" [disabled]="!guiaValida(guias[pedido.id]) || guardandoId !== null || eliminandoId !== null">
               {{ guardandoId === pedido.id ? 'Guardando…' : (pedido.estado === 'ENVIADO' ? 'Actualizar guía' : 'Marcar enviado') }}
             </button>
           </form>

@@ -68,8 +68,7 @@
         <article class="pedido">
           <div class="pedido-cabecera">
             <div class="pedido-identidad">
-              <span class="pedido-label">NÚMERO DE PEDIDO</span>
-              <h2>{{ pedido.id }}</h2>
+              <h2>Compra realizada</h2>
               <p class="fecha">
                 {{ pedido.fechaCreacion | date:'d MMM y, HH:mm' }}
               </p>
@@ -217,7 +216,7 @@
                 </div>
                 <div>
                   <span>Envío</span>
-                  <span>{{ pedido.envio | currency:'MXN':'symbol':'1.2-2' }}</span>
+                  <span>{{ (pedido.costoEnvio ?? 0) | currency:'MXN':'symbol':'1.2-2' }}</span>
                 </div>
                 <div>
                   <span>Descuento</span>

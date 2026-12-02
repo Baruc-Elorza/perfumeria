@@ -16,7 +16,7 @@ public record CompraParaNotificar(
         @NotBlank @Size(max = 200) String cliente,
         @NotBlank @Email @Size(max = 254) String clienteEmail,
         @NotBlank @Size(max = 200) String destinatarioEnvio,
-        @NotBlank @Size(max = 1000) String direccionEnvio,
+        @NotBlank @Size(max = 2500) String direccionEnvio,
         @Size(max = 50) String telefono,
         @NotEmpty @Size(max = 200) List<@NotNull @Valid Producto> productos,
         @NotNull @DecimalMin("0.00") @Digits(integer = 12, fraction = 2) BigDecimal subtotal,

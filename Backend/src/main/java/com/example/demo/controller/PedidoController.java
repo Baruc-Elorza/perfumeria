@@ -129,5 +129,7 @@ if (envio.getFechaEnvio() == null) {
     return ResponseEntity.ok(pedidoRepository.save(pedido));
 }
 
-    public record GuiaRequest(@NotBlank @Size(max = 100) String numeroGuia) {}
+    public record GuiaRequest(@NotBlank @Size(min = 10, max = 39)
+            @jakarta.validation.constraints.Pattern(regexp = "[A-Za-z0-9]{10,39}",
+                    message = "La guía debe tener de 10 a 39 caracteres alfanuméricos, sin espacios ni símbolos.") String numeroGuia) {}
 }

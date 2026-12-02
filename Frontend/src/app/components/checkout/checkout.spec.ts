@@ -39,4 +39,10 @@ describe('Checkout', () => {
     expect(enlace.getAttribute('href')).toBe('/');
     expect(fixture.nativeElement.querySelector('.checkout-grid')).toBeNull();
   });
+  it('no muestra el número interno en el resumen del cliente', () => {
+    component.pedidoId = '987654321'; fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('987654321');
+    expect(fixture.nativeElement.textContent).not.toContain('Número de Pedido');
+  });
+
 });

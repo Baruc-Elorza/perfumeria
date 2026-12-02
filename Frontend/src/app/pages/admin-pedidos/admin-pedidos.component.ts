@@ -67,10 +67,18 @@ export class AdminPedidosComponent implements OnInit {
     });
   }
 
-  guardarGuia(pedido: Pedido): void {
-  const numeroGuia = (this.guias[pedido.id] ?? '').trim();
+  guiaValida(valor: string | undefined): boolean {
+    return /^[A-Za-z0-9]{10,39}$/.test(valor ?? '');
+  }
 
-  if (!numeroGuia || numeroGuia.length > 100 || this.guardandoId || this.eliminandoId || pedido.estado === 'ENTREGADO') return;
+  guardarGuia(pedido: Pedido): void {
+  const numeroGuia = this.guias[pedido.id] ?? '';
+
+  if (this.guardandoId || this.eliminandoId || pedido.estado === 'ENTREGADO') return;
+  if (!this.guiaValida(numeroGuia)) {
+    this.error = 'La guía debe tener de 10 a 39 caracteres alfanuméricos, sin espacios ni símbolos.';
+    return;
+  }
 
   this.guardandoId = pedido.id;
   this.error = '';

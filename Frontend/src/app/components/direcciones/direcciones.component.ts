@@ -4,12 +4,14 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Direccion } from '../../models/direccion.model';
 import { DireccionService } from '../../services/direccion.service';
+import { DireccionCamposComponent } from '../direccion-campos/direccion-campos.component';
+import { validarDireccion, normalizarDireccion } from '../../models/direccion-validacion';
 import { SessionActionsComponent } from '../session-actions/session-actions.component';
 
 @Component({
   selector: 'app-direcciones',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, SessionActionsComponent],
+  imports: [CommonModule, FormsModule, RouterLink, SessionActionsComponent, DireccionCamposComponent],
   template: `
     <div class="dir-wrapper">
       <header class="dir-header site-header">
@@ -32,160 +34,16 @@ import { SessionActionsComponent } from '../session-actions/session-actions.comp
 
           <p *ngIf="mensajeError" role="alert" class="error-msg">{{ mensajeError }}</p>
           <form (ngSubmit)="guardarDireccion(dirForm)" #dirForm="ngForm" class="dir-form">
+            <fieldset [disabled]="guardando">
 
-            <!-- Calle -->
-            <div class="form-group">
-              <label for="calle">Calle y Número / Referencia *</label>
-              <input
-                type="text"
-                id="calle"
-                name="calle" maxlength="255"
-                [ngModel]="nuevaDireccion.calle"
-                (ngModelChange)="nuevaDireccion.calle = capitalizarPalabras($event)"
-                required
-                minlength="3"
-                #calle="ngModel"
-                placeholder="Ej. Av. Juárez #123">
-              <div *ngIf="intentoEnvio && calle.invalid" class="error-msg">
-                <small *ngIf="calle.errors?.['required']">La calle es obligatoria.</small>
-                <small *ngIf="calle.errors?.['minlength']">Debe tener al menos 3 caracteres.</small>
-              </div>
-            </div>
+            <app-direccion-campos [direccion]="nuevaDireccion" [intentoEnvio]="intentoEnvio"></app-direccion-campos>
 
-            <!-- Números Exterior e Interior -->
-            <div class="form-row">
-              <div class="form-group">
-                <label for="numExt">Nº Exterior</label>
-                <input
-                  type="text"
-                  id="numExt"
-                  name="numeroExterior" maxlength="255"
-                  [ngModel]="nuevaDireccion.numeroExterior"
-                  (ngModelChange)="nuevaDireccion.numeroExterior = capitalizarPalabras($event)"
-                  placeholder="Ej. 123 o S/N">
-              </div>
-              <div class="form-group">
-                <label for="numInt">Nº Interior</label>
-                <input
-                  type="text"
-                  id="numInt"
-                  name="numeroInterior" maxlength="255"
-                  [ngModel]="nuevaDireccion.numeroInterior"
-                  (ngModelChange)="nuevaDireccion.numeroInterior = capitalizarPalabras($event)"
-                  placeholder="Ej. A-4">
-              </div>
-            </div>
-
-            <!-- Colonia -->
-            <div class="form-group">
-              <label for="colonia">Colonia / Barrio *</label>
-              <input
-                type="text"
-                id="colonia"
-                name="colonia" maxlength="255"
-                [ngModel]="nuevaDireccion.colonia"
-                (ngModelChange)="nuevaDireccion.colonia = capitalizarPalabras($event)"
-                required
-                minlength="3"
-                #colonia="ngModel"
-                placeholder="Ej. Centro">
-              <div *ngIf="intentoEnvio && colonia.invalid" class="error-msg">
-                <small *ngIf="colonia.errors?.['required']">La colonia es obligatoria.</small>
-                <small *ngIf="colonia.errors?.['minlength']">Debe tener al menos 3 caracteres.</small>
-              </div>
-            </div>
-
-            <!-- Ciudad y Estado -->
-            <div class="form-row">
-              <div class="form-group">
-                <label for="ciudad">Ciudad *</label>
-                <input
-                  type="text"
-                  id="ciudad"
-                  name="ciudad" maxlength="255"
-                  [ngModel]="nuevaDireccion.ciudad"
-                  (ngModelChange)="nuevaDireccion.ciudad = capitalizarPalabras($event)"
-                  required
-                  minlength="3"
-                  #ciudad="ngModel"
-                  placeholder="Ej. Oaxaca">
-                <div *ngIf="intentoEnvio && ciudad.invalid" class="error-msg">
-                  <small *ngIf="ciudad.errors?.['required']">La ciudad es obligatoria.</small>
-                </div>
-              </div>
-              <div class="form-group">
-                <label for="estado">Estado *</label>
-                <input
-                  type="text"
-                  id="estado"
-                  name="estado" maxlength="255"
-                  [ngModel]="nuevaDireccion.estado"
-                  (ngModelChange)="nuevaDireccion.estado = capitalizarPalabras($event)"
-                  required
-                  minlength="3"
-                  #estado="ngModel"
-                  placeholder="Ej. Oaxaca">
-                <div *ngIf="intentoEnvio && estado.invalid" class="error-msg">
-                  <small *ngIf="estado.errors?.['required']">El estado es obligatorio.</small>
-                </div>
-              </div>
-            </div>
-
-            <!-- Código Postal y Teléfono -->
-            <div class="form-row">
-              <div class="form-group">
-                <label for="cp">Código Postal *</label>
-                <input
-                  type="text"
-                  id="cp"
-                  name="codigoPostal"
-                  [(ngModel)]="nuevaDireccion.codigoPostal"
-                  required
-                  pattern="^[0-9]{5}$"
-                  #cp="ngModel"
-                  placeholder="Ej. 68000">
-                <div *ngIf="intentoEnvio && cp.invalid" class="error-msg">
-                  <small *ngIf="cp.errors?.['required']">El C.P. es obligatorio.</small>
-                  <small *ngIf="cp.errors?.['pattern']">Debe ser de 5 dígitos.</small>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="tel">Teléfono de contacto *</label>
-                <input
-                  type="tel"
-                  id="tel"
-                  name="telefono"
-                  [(ngModel)]="nuevaDireccion.telefono"
-                  required
-                  pattern="^[0-9]{10}$"
-                  #tel="ngModel"
-                  placeholder="Ej. 9511234567">
-                <div *ngIf="intentoEnvio && tel.invalid" class="error-msg">
-                  <small *ngIf="tel.errors?.['required']">El teléfono es obligatorio.</small>
-                  <small *ngIf="tel.errors?.['pattern']">Debe ser de 10 dígitos.</small>
-                </div>
-              </div>
-            </div>
-
-            <!-- Referencias -->
-            <div class="form-group">
-              <label for="ref">Referencias opcionales</label>
-              <textarea
-                id="ref"
-                name="referencias" maxlength="255"
-                [ngModel]="nuevaDireccion.referencias"
-                (ngModelChange)="nuevaDireccion.referencias = capitalizarPalabras($event)"
-                rows="2"
-                placeholder="Color de fachada, entre calles...">
-              </textarea>
-            </div>
-
-            <button type="submit" class="btn-submit">
+            <button type="submit" class="btn-submit" [disabled]="guardando">
               {{ modoEdicion ? 'Actualizar Dirección' : 'Guardar Dirección' }}
             </button>
 
             <p *ngIf="mensajeExito" class="success-msg">{{ mensajeExito }}</p>
+            </fieldset>
           </form>
         </section>
 
@@ -220,6 +78,7 @@ export class DireccionesComponent implements OnInit {
   intentoEnvio = false;
   mensajeError = '';
   mensajeExito = '';
+  guardando = false;
   modoEdicion = false;
   direccionIdEnEdicion?: number;
 
@@ -264,6 +123,7 @@ export class DireccionesComponent implements OnInit {
   }
 
   cargarParaEditar(dir: Direccion): void {
+    if (this.guardando) return;
     this.modoEdicion = true;
     this.direccionIdEnEdicion = dir.id;
     this.intentoEnvio = false;
@@ -272,6 +132,7 @@ export class DireccionesComponent implements OnInit {
   }
 
   cancelarEdicion(form: NgForm): void {
+    if (this.guardando) return;
     this.modoEdicion = false;
     this.direccionIdEnEdicion = undefined;
     this.resetearFormulario(form);
@@ -282,23 +143,21 @@ export class DireccionesComponent implements OnInit {
     this.intentoEnvio = true;
 
 
-    const calleValida = this.nuevaDireccion.calle && this.nuevaDireccion.calle.trim().length >= 3;
-    const coloniaValida = this.nuevaDireccion.colonia && this.nuevaDireccion.colonia.trim().length >= 3;
-    const ciudadValida = this.nuevaDireccion.ciudad && this.nuevaDireccion.ciudad.trim().length >= 3;
-    const estadoValido = this.nuevaDireccion.estado && this.nuevaDireccion.estado.trim().length >= 3;
-    const cpValido = this.nuevaDireccion.codigoPostal && /^[0-9]{5}$/.test(this.nuevaDireccion.codigoPostal.trim());
-    const telValido = this.nuevaDireccion.telefono && /^[0-9]{10}$/.test(this.nuevaDireccion.telefono.trim());
-
-    if (!calleValida || !coloniaValida || !ciudadValida || !estadoValido || !cpValido || !telValido || form.invalid) {
-      this.mensajeError = 'Completa la dirección, un código postal de cinco dígitos y un teléfono de diez dígitos.';
+    if (this.guardando) return;
+    const error = validarDireccion(this.nuevaDireccion);
+    if (error || form.invalid) {
+      form.control.markAllAsTouched();
+      this.mensajeError = error || 'Revisa los campos de la dirección.';
       return;
     }
-
+    this.nuevaDireccion = normalizarDireccion(this.nuevaDireccion);
+    this.guardando = true;
 
     if (this.modoEdicion && this.direccionIdEnEdicion) {
       this.nuevaDireccion.id = this.direccionIdEnEdicion;
       this.direccionService.guardarDireccion(this.nuevaDireccion).subscribe({
         next: () => {
+          this.guardando = false;
           this.cargarDirecciones();
           this.cancelarEdicion(form);
           this.mensajeExito = '¡Dirección actualizada correctamente!';
@@ -308,6 +167,7 @@ export class DireccionesComponent implements OnInit {
           }, 3000);
         },
         error: (err) => {
+          this.guardando = false;
           this.mensajeError = err.error?.message || 'No se pudo actualizar la dirección.';
           this.cdr.detectChanges();
         }
@@ -315,6 +175,7 @@ export class DireccionesComponent implements OnInit {
     } else {
       this.direccionService.guardarDireccion(this.nuevaDireccion).subscribe({
         next: () => {
+          this.guardando = false;
           this.cargarDirecciones();
           this.resetearFormulario(form);
           this.mensajeExito = '¡Dirección guardada correctamente!';
@@ -324,6 +185,7 @@ export class DireccionesComponent implements OnInit {
           }, 3000);
         },
         error: (err) => {
+          this.guardando = false;
           this.mensajeError = err.error?.message || 'No se pudo guardar la dirección.';
           this.cdr.detectChanges();
         }
@@ -332,12 +194,15 @@ export class DireccionesComponent implements OnInit {
   }
 
   eliminarDireccion(id?: number): void {
+    if (this.guardando) return;
     if (id) {
       this.direccionService.eliminarDireccion(id).subscribe({
         next: () => {
+          this.guardando = false;
           this.cargarDirecciones();
         },
         error: (err) => {
+          this.guardando = false;
           this.mensajeError = err.error?.message || 'No se pudo eliminar la dirección.';
           this.cdr.detectChanges();
         }

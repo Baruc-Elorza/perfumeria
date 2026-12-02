@@ -7,6 +7,9 @@ import {
 
 import { CommonModule, CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { of, switchMap, tap } from 'rxjs';
+import { DireccionCamposComponent } from '../direccion-campos/direccion-campos.component';
+import { normalizarDireccion, validarDireccion } from '../../models/direccion-validacion';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { CarritoService } from '../../services/carrito.service';
@@ -30,7 +33,7 @@ interface RespuestaPedido {
     RouterLink,
     FormsModule,
     PagoComponent,
-    SessionActionsComponent
+    SessionActionsComponent, DireccionCamposComponent
   ],
   template: `
     <div class="checkout-wrapper">
@@ -64,104 +67,54 @@ interface RespuestaPedido {
 <a routerLink="/direcciones" class="btn-admin-dir">+ Administrar Direcciones</a>
             </div>
 
-            <!-- Selector de Direcciones Guardadas -->
-            <div class="saved-addresses-container" *ngIf="direcciones.length > 0">
-              <label class="sub-label">Selecciona una de tus direcciones guardadas:</label>
-              <div class="addresses-grid">
-                <div *ngFor="let dir of direcciones"
-                     (click)="seleccionarDireccion(dir)"
-                     [class.selected]="direccionSeleccionadaId === dir.id"
-                     class="address-card-item">
-                  <input type="radio" name="dirSeleccionada" [checked]="direccionSeleccionadaId === dir.id">
-                  <div class="address-info">
-                    <strong>{{ dir.calle }} #{{ dir.numeroExterior || 'S/N' }} <span *ngIf="dir.numeroInterior">Int. {{ dir.numeroInterior }}</span></strong>
-                    <span>Col. {{ dir.colonia }}, {{ dir.ciudad }}, {{ dir.estado }} - C.P. {{ dir.codigoPostal }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            <div class="no-addresses-notice" *ngIf="direcciones.length === 0">
-              <p>No tienes direcciones guardadas. Puedes escribirlas abajo o <a routerLink="/direcciones" class="link-inline">registrarlas aquí</a>.</p>
-            </div>
+            @if (cargandoDirecciones) {
+              <p role="status">Cargando tus direcciones...</p>
+            } @else if (errorDirecciones) {
+              <p role="alert">No se pudieron cargar tus direcciones.</p>
+              <button type="button" (click)="cargarDirecciones()">Reintentar</button>
+            } @else {
+              @if (direcciones.length) {
+                <div class="saved-addresses-container">
+                  <p>Selecciona una dirección guardada:</p>
+                  <div class="addresses-grid">
+                    @for (dir of direcciones; track dir.id) {
+                      <label class="address-card-item" [class.selected]="!nuevaDireccion && direccionSeleccionadaId === dir.id">
+                        <input type="radio" name="dirSeleccionada" [value]="dir.id"
+                          [checked]="!nuevaDireccion && direccionSeleccionadaId === dir.id"
+                          [disabled]="creandoPedido || !!pedidoId" (change)="seleccionarDireccion(dir)">
+                        <span class="address-info">
+                          <strong>{{ dir.calle }} {{ dir.numeroExterior || '' }} {{ dir.numeroInterior || '' }}</strong>
+                          <span>{{ dir.colonia }}, {{ dir.ciudad }}, {{ dir.estado }} · C.P. {{ dir.codigoPostal }}</span>
+                          <span>Tel. {{ dir.telefono }}</span>
+                        </span>
+                      </label>
+                    }
+                  </div>
+                  <button type="button" [disabled]="creandoPedido || !!pedidoId" (click)="agregarNuevaDireccion()">Usar una nueva dirección</button>
+                </div>
+              } @else {
+                <p>No tienes direcciones guardadas. Registra una para continuar con tu compra.</p>
+              }
+            }
 
             <form #direccionForm="ngForm" (ngSubmit)="crearPedido()">
-              <div class="form-group">
-                <label for="calle">Calle y Número</label>
-                <input
-                  type="text"
-                  id="calle" maxlength="255"
-                  name="calle"
-                  [(ngModel)]="direccion.calle"
-                  required
-                  placeholder="Ej. Av. Hidalgo #123"
-                />
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="colonia">Colonia / Barrio</label>
-                  <input
-                    type="text"
-                    id="colonia" maxlength="255"
-                    name="colonia"
-                    [(ngModel)]="direccion.colonia"
-                    required
-                    placeholder="Ej. Centro"
-                  />
-                </div>
-
-                <div class="form-group">
-                  <label for="codigoPostal">Código Postal</label>
-                  <input
-                    type="text"
-                    id="codigoPostal"
-                    pattern="[0-9]{5}" maxlength="5" inputmode="numeric"
-                    name="codigoPostal"
-                    [(ngModel)]="direccion.codigoPostal"
-                    required
-                    placeholder="Ej. 68000"
-                  />
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="ciudad">Ciudad / Municipio</label>
-                  <input
-                    type="text"
-                    id="ciudad" maxlength="255"
-                    name="ciudad"
-                    [(ngModel)]="direccion.ciudad"
-                    required
-                    placeholder="Ej. Oaxaca"
-                  />
-                </div>
-
-                <div class="form-group">
-                  <label for="telefono">Teléfono de contacto</label>
-                  <input
-                    type="tel"
-                    id="telefono"
-                    pattern="[0-9]{10}" maxlength="10" inputmode="numeric"
-                    name="telefono"
-                    [(ngModel)]="direccion.telefono"
-                    required
-                    placeholder="Ej. 9511234567"
-                  />
-                </div>
-              </div>
-
+              @if (nuevaDireccion && !cargandoDirecciones && !errorDirecciones) {
+                <fieldset [disabled]="creandoPedido || !!pedidoId">
+                  <app-direccion-campos [direccion]="direccion" [intentoEnvio]="intentoEnvio"></app-direccion-campos>
+                </fieldset>
+                <p>La dirección se guardará en tu cuenta antes de continuar.</p>
+              }
               <button
                 type="submit"
-                [disabled]="direccionForm.invalid || creandoPedido || !!pedidoId"
+                [disabled]="(nuevaDireccion && direccionForm.invalid) || creandoPedido || !!pedidoId || cargandoDirecciones || errorDirecciones"
               >
                 {{
                   creandoPedido
-                    ? 'Guardando pedido...'
+                    ? 'Guardando dirección y pedido...'
                     : pedidoId
                       ? 'Pedido guardado'
-                      : 'Guardar pedido y continuar'
+                      : (nuevaDireccion ? 'Guardar dirección y continuar' : 'Usar dirección y continuar')
                 }}
               </button>
 
@@ -206,10 +159,6 @@ interface RespuestaPedido {
           <h2 class="card-title">Resumen del Pedido</h2>
 
           <div class="summary-details">
-            <div class="detail-row">
-              <span class="label">Número de Pedido</span>
-              <span class="value">{{ pedidoId || 'Pendiente de crear' }}</span>
-            </div>
 
             <div class="detail-row">
               <span class="label">Método</span>
@@ -243,13 +192,25 @@ export class CheckoutComponent implements OnInit {
   direcciones: Direccion[] = [];
   direccionSeleccionadaId?: number;
 
-  direccion = {
-    calle: '',
-    colonia: '',
-    ciudad: '',
-    codigoPostal: '',
-    telefono: ''
-  };
+  nuevaDireccion = true;
+  intentoEnvio = false;
+  cargandoDirecciones = true;
+  errorDirecciones = false;
+  direccion: Direccion = this.direccionVacia();
+
+  private direccionVacia(): Direccion {
+    return { calle: '', colonia: '', ciudad: '', estado: '', codigoPostal: '', telefono: '',
+      numeroExterior: '', numeroInterior: '', referencias: '' };
+  }
+
+  agregarNuevaDireccion(): void {
+    if (this.creandoPedido || this.pedidoId) return;
+    this.nuevaDireccion = true;
+    this.direccionSeleccionadaId = undefined;
+    this.direccion = this.direccionVacia();
+    this.intentoEnvio = false;
+    this.mensaje = '';
+  }
 
   private carritoService = inject(CarritoService);
   private direccionService = inject(DireccionService);
@@ -267,30 +228,30 @@ export class CheckoutComponent implements OnInit {
   }
 
   cargarDirecciones(): void {
+    this.cargandoDirecciones = true;
+    this.errorDirecciones = false;
     this.direccionService.obtenerMisDirecciones().subscribe({
-      next: (data) => {
+      next: data => {
         this.direcciones = data;
-        if (this.direcciones.length > 0) {
-          this.seleccionarDireccion(this.direcciones[0]);
-        }
+        this.cargandoDirecciones = false;
+        if (data.length) this.seleccionarDireccion(data.find(d => d.esPrincipal) ?? data[0]);
+        else this.agregarNuevaDireccion();
         this.cdr.detectChanges();
       },
-      error: (err) => {
-        console.error('Error al cargar direcciones en checkout:', err);
+      error: () => {
+        this.cargandoDirecciones = false;
+        this.errorDirecciones = true;
+        this.cdr.detectChanges();
       }
     });
   }
 
-seleccionarDireccion(dir: Direccion): void {
+  seleccionarDireccion(dir: Direccion): void {
+    if (this.creandoPedido || this.pedidoId) return;
+    this.nuevaDireccion = false;
     this.direccionSeleccionadaId = dir.id;
-    this.direccion = {
-      calle: `${dir.calle}${dir.numeroExterior ? ' #' + dir.numeroExterior : ''}`,
-      colonia: dir.colonia,
-      ciudad: dir.ciudad,
-      codigoPostal: dir.codigoPostal,
-      telefono: dir.telefono || '' // <-- Se auto-rellena con el teléfono guardado
-    };
-    this.cdr.detectChanges();
+    this.direccion = { ...dir };
+    this.mensaje = '';
   }
 
   obtenerTotalCarrito(): void {
@@ -317,18 +278,14 @@ seleccionarDireccion(dir: Direccion): void {
   }
 
   crearPedido(): void {
-    if (this.creandoPedido || this.pedidoId) {
+    if (this.creandoPedido || this.pedidoId || this.cargandoDirecciones || this.errorDirecciones) {
       return;
     }
 
-    if (
-      !this.direccion.calle.trim() ||
-      !this.direccion.colonia.trim() ||
-      !this.direccion.ciudad.trim() ||
-      !this.direccion.codigoPostal.trim() ||
-      !this.direccion.telefono.trim()
-    ) {
-      this.mensaje = 'Completa todos los datos de envío.';
+    this.intentoEnvio = true;
+    const error = validarDireccion(this.direccion);
+    if (error) {
+      this.mensaje = error;
       return;
     }
 
@@ -341,12 +298,19 @@ seleccionarDireccion(dir: Direccion): void {
     this.mensaje = '';
     this.cdr.detectChanges();
 
-    this.http
-      .post<RespuestaPedido>(
-        'http://localhost:8080/api/compras/pendiente',
-        this.direccion,
-        { withCredentials: true }
-      )
+    const direccionGuardada = this.nuevaDireccion
+      ? this.direccionService.guardarDireccion(normalizarDireccion(this.direccion)).pipe(tap(guardada => {
+          this.direcciones = [...this.direcciones, guardada];
+          this.direccion = { ...guardada };
+          this.direccionSeleccionadaId = guardada.id;
+          this.nuevaDireccion = false;
+        }))
+      : of(this.direccion);
+    direccionGuardada.pipe(switchMap(guardada => {
+      if (guardada.id == null) throw new Error('No se pudo identificar la dirección guardada.');
+      return this.http.post<RespuestaPedido>('http://localhost:8080/api/compras/pendiente',
+        { direccionId: guardada.id }, { withCredentials: true });
+    }))
       .subscribe({
         next: (respuesta) => {
           console.log('Respuesta del servidor:', respuesta);
@@ -374,7 +338,7 @@ seleccionarDireccion(dir: Direccion): void {
         error: (error) => {
           console.error('Error al crear el pedido:', error);
           this.mensaje =
-            error.error?.error ||
+            error.error?.message || error.error?.error ||
             'No se pudo guardar el pedido. Verifica tu sesión y que el backend esté activo.';
           this.creandoPedido = false;
           this.cdr.detectChanges();

@@ -44,10 +44,10 @@ public class NotificacionCompraService {
         if (existentes.stream().anyMatch(n -> !n.referenciaPago.equals(compra.referenciaPago()))) {
             throw new IllegalArgumentException("El pedido ya tiene otra referencia de pago notificada.");
         }
-        String detalle = redactar(compra);
+        String detalle = redactar(compra, false);
         if (existentes.stream().noneMatch(n -> "COMPRADOR".equals(n.tipo))) {
             repository.save(new NotificacionCompra(compra.pedidoId(), compra.referenciaPago(),
-                    "[PRUEBA] Confirmación de tu compra - Pedido " + compra.pedidoId(),
+                    "[PRUEBA] Confirmación de tu compra",
                     "Hola " + compra.cliente() + ", gracias por tu compra de prueba.\n"
                             + "No se ha realizado ningún cargo real.\n\n" + detalle,
                     "COMPRADOR", compra.clienteEmail()));
@@ -55,16 +55,16 @@ public class NotificacionCompraService {
         if (existentes.stream().noneMatch(n -> "ADMIN".equals(n.tipo))) {
             repository.save(new NotificacionCompra(compra.pedidoId(), compra.referenciaPago(),
                     "[PRUEBA] Nueva compra - Pedido " + compra.pedidoId(),
-                    "Nueva compra simulada. No se ha realizado ningún cargo real.\n\n" + detalle
+                    "Nueva compra simulada. No se ha realizado ningún cargo real.\n\n" + redactar(compra, true)
                             + "\nResumen de prueba para administración; no realizar un envío real.\n",
                     "ADMIN", administrador == null || administrador.isBlank() ? null : administrador.trim()));
         }
     }
 
-    private String redactar(CompraParaNotificar c) {
+    private String redactar(CompraParaNotificar c, boolean administrador) {
         StringBuilder texto = new StringBuilder("Se confirmó el pago del siguiente pedido.\n\n");
-        texto.append("Pedido: ").append(c.pedidoId())
-                .append("\nPago: EXITOSO\nReferencia: ").append(c.referenciaPago())
+        if (administrador) texto.append("Pedido: ").append(c.pedidoId()).append("\n");
+        texto.append("Pago: EXITOSO\nReferencia: ").append(c.referenciaPago())
                 .append("\nFecha de pago (UTC): ").append(c.pagadoEn())
                 .append("\nCliente: ").append(c.cliente())
                 .append("\nCorreo del comprador: ").append(c.clienteEmail())

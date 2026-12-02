@@ -46,4 +46,22 @@ describe('Mis direcciones', () => {
     expect(fixture.nativeElement.querySelector('[role="alert"]').textContent).toContain('Revisa los datos de la dirección.');
     http.verify();
   });
+  it('limita teléfono y código postal y bloquea datos inválidos aunque se omita el límite visual', async () => {
+    const { fixture, http } = await crear();
+    const telefono = fixture.nativeElement.querySelector('[name="telefono"]') as HTMLInputElement;
+    telefono.value = '951123456789abc'; telefono.dispatchEvent(new Event('input', { bubbles: true }));
+    const cp = fixture.nativeElement.querySelector('[name="codigoPostal"]') as HTMLInputElement;
+    cp.value = '680001abc'; cp.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(telefono.value).toBe('9511234567'); expect(cp.value).toBe('68000');
+    expect(fixture.componentInstance.nuevaDireccion.telefono).toBe('9511234567');
+    fixture.componentInstance.nuevaDireccion.telefono = '123';
+    fixture.changeDetectorRef.detectChanges(); await fixture.whenStable();
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    http.expectNone(req => req.method === 'POST');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('10 dígitos');
+    http.verify();
+  });
+
 });

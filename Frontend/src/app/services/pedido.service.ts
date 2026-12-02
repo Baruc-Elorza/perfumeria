@@ -23,6 +23,7 @@ export interface Pedido {
   telefono: string;
   subtotal: number;
   envio: number;
+  costoEnvio?: number;
   descuento: number;
   total: number;
   productos: ItemPedido[];

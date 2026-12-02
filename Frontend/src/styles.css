@@ -4148,3 +4148,27 @@ html:has(.detalle-perfume[open]) { overflow: hidden; }
 }
 .page-admin-perfumes .imagen-vista-previa img[hidden] { display: none; }
 .page-admin-perfumes .imagen-vista-previa p { margin: 12px 0 0; color: #655e51; }
+
+.page-admin-pedidos .detalle-envio { flex-basis: 100%; min-width: 0; padding: 20px; background: #f7f5ef; border-radius: 8px; }
+.page-admin-pedidos .detalle-envio summary { cursor: pointer; font-weight: 600; }
+.page-admin-pedidos .detalle-envio dl { display: grid; grid-template-columns: minmax(110px, 1fr) 2fr; gap: 10px 16px; margin: 20px 0; }
+.page-admin-pedidos .detalle-envio dd { margin: 0; overflow-wrap: anywhere; }
+.page-admin-pedidos .detalle-envio dt { font-weight: 600; }
+.page-admin-pedidos .tabla-productos-envio { overflow-x: auto; }
+.page-admin-pedidos .detalle-envio table { width: 100%; border-collapse: collapse; }
+.page-admin-pedidos .detalle-envio :is(th, td) { padding: 10px; text-align: left; border-bottom: 1px solid #ded8cc; }
+.page-admin-pedidos .detalle-envio caption { text-align: left; font-weight: 600; padding: 12px 0; }
+
+.page-admin-pedidos .detalle-envio { grid-column: 1 / -1; }
+.page-admin-pedidos .pedido > .acciones { grid-column: 1 / -1; }
+@media (min-width: 681px) {
+  .page-admin-pedidos .pedido > .form-guia, .page-admin-pedidos .pedido > p { grid-column: 2; grid-row: 1; }
+}
+
+.dir-form > fieldset, .checkout-wrapper .form-section fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.checkout-wrapper .address-card-item { cursor: pointer; }
+.checkout-wrapper .address-card-item:focus-within { outline: 2px solid #b28d3e; outline-offset: 3px; }
+
+.dir-form > fieldset { display: flex; flex-direction: column; gap: 16px; }
+.checkout-wrapper app-direccion-campos .form-group { margin-bottom: 0; }
+.checkout-wrapper app-direccion-campos textarea { width: 100%; box-sizing: border-box; padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; resize: vertical; }

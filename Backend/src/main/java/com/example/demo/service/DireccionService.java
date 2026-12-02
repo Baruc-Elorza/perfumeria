@@ -54,11 +54,31 @@ public class DireccionService {
     public void eliminar(Long id, String email) {
         direcciones.delete(buscarPropia(id, email));
     }
+    @Transactional(readOnly = true)
+    public Direccion obtenerPropia(Long id, String email) { return buscarPropia(id, email); }
+
     private Direccion buscarPropia(Long id, String email) {
         return direcciones.findByIdAndUsuarioId(id, usuario(email).getId()).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "La dirección no existe en tu cuenta."));
     }
+    public void validar(Direccion datos) {
+        if (datos == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La dirección es obligatoria.");
+        for (String valor : new String[]{datos.getCalle(), datos.getColonia(), datos.getCiudad(), datos.getEstado()}) {
+            if (valor == null || valor.trim().length() < 3 || valor.trim().length() > 255)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Calle, colonia, ciudad y estado deben tener entre 3 y 255 caracteres.");
+        }
+        if (datos.getCodigoPostal() == null || !datos.getCodigoPostal().matches("[0-9]{5}"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El código postal debe tener exactamente 5 dígitos.");
+        if (datos.getTelefono() == null || !datos.getTelefono().matches("[0-9]{10}"))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El teléfono debe tener exactamente 10 dígitos.");
+        for (String valor : new String[]{datos.getNumeroExterior(), datos.getNumeroInterior(), datos.getReferencias()}) {
+            if (valor != null && valor.length() > 255)
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Los campos opcionales admiten hasta 255 caracteres.");
+        }
+    }
+
     private void copiar(Direccion datos, Direccion destino) {
+        validar(datos);
         if (datos.getTelefono() == null || datos.getTelefono().isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El teléfono de contacto es obligatorio.");
         }

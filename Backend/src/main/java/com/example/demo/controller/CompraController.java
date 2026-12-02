@@ -22,10 +22,12 @@ public class CompraController {
 
     private final CompraService compraService;
     private final CarritoService carritoService;
+    private final com.example.demo.service.DireccionService direcciones;
 
     public CompraController(
             CompraService compraService,
-            CarritoService carritoService) {
+            CarritoService carritoService, com.example.demo.service.DireccionService direcciones) {
+        this.direcciones = direcciones;
         this.compraService = compraService;
         this.carritoService = carritoService;
     }
@@ -44,6 +46,14 @@ public class CompraController {
                             "error",
                             "Debes iniciar sesión."
                         ));
+            }
+
+            if (request != null && request.getDireccionId() != null) {
+                var direccion = direcciones.obtenerPropia(request.getDireccionId(), authentication.getName());
+                direcciones.validar(direccion);
+                CarritoRespuesta carrito = carritoService.obtenerCarrito((Long) session.getAttribute("carritoId"));
+                Pedido pedido = compraService.crearPedidoConDireccion(authentication.getName(), direccion, carrito);
+                return ResponseEntity.ok(Map.of("pedidoId", pedido.getId(), "estado", pedido.getEstado().name(), "total", pedido.getTotal()));
             }
 
             if (request == null
@@ -166,6 +176,9 @@ public class CompraController {
 
 
     public static class CrearPedidoRequest {
+        private Long direccionId;
+        public Long getDireccionId() { return direccionId; }
+        public void setDireccionId(Long direccionId) { this.direccionId = direccionId; }
         private String calle;
         private String colonia;
         private String ciudad;

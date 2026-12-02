@@ -25,6 +25,8 @@ class CuentaYPedidosAdminTests {
     @Autowired UsuarioRepository usuarios;
     @Autowired PedidoRepository pedidos;
     @Autowired CarritoRepository carritos;
+    @Autowired DireccionRepository direcciones;
+    @Autowired PerfumeRepository perfumes;
     String registrar() throws Exception {
         String email = UUID.randomUUID() + "@example.test";
         mvc.perform(post("/api/usuarios/registro").contentType(MediaType.APPLICATION_JSON)
@@ -87,14 +89,67 @@ class CuentaYPedidosAdminTests {
         mvc.perform(get("/api/pedidos/admin").session(admin)).andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.id == "+id+")].estado").value(org.hamcrest.Matchers.hasItem("ENTREGADO")));
         mvc.perform(patch("/api/pedidos/"+id+"/guia").session(admin).contentType(MediaType.APPLICATION_JSON)
-                .content("{\"numeroGuia\":\"1234\"}")).andExpect(status().isConflict());
+                .content("{\"numeroGuia\":\"AB12345678\"}")).andExpect(status().isConflict());
         mvc.perform(delete("/api/pedidos/admin/"+id).session(cliente)).andExpect(status().isForbidden());
         mvc.perform(delete("/api/pedidos/admin/"+id).session(admin)).andExpect(status().isNoContent());
         mvc.perform(get("/api/pedidos/admin").session(admin)).andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.id == "+id+")]").isEmpty());
         mvc.perform(get("/api/pedidos/"+id).session(cliente)).andExpect(status().isOk())
-                .andExpect(jsonPath("$.estado").value("ENTREGADO"));
+                .andExpect(jsonPath("$.estado").value("ENTREGADO"))
+                .andExpect(jsonPath("$.cliente").doesNotExist())
+                .andExpect(jsonPath("$.clienteEmail").value(email));
         assertTrue(pedidos.existsById(id));
         mvc.perform(delete("/api/pedidos/admin/999999999").session(admin)).andExpect(status().isNotFound());
     }
+    @Test void validaGuiasAlfanumericasDeDiezACuarentaMenosUno() throws Exception {
+        String email = registrar(); Pedido pedido = entregado(email);
+        pedido.setEstado(Pedido.EstadoPedido.PAGADO); pedidos.save(pedido);
+        String adminEmail = "admin-cuenta@example.test";
+        mvc.perform(post("/api/usuarios/registro").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nombre\":\"Admin\",\"email\":\""+adminEmail+"\",\"contrasenia\":\"prueba123\"}"));
+        MockHttpSession admin = login(adminEmail);
+        for (String guia : new String[]{"", "A".repeat(9), "A".repeat(40), "AB1234-7890", "AB1234 7890", "ÁB12345678"}) {
+            mvc.perform(patch("/api/pedidos/"+pedido.getId()+"/guia").session(admin).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"numeroGuia\":\""+guia+"\"}")).andExpect(status().isBadRequest());
+        }
+        assertEquals(Pedido.EstadoPedido.PAGADO, pedidos.findById(pedido.getId()).orElseThrow().getEstado());
+        for (String guia : new String[]{"AB12345678", "a".repeat(39), "1234567890"}) {
+            mvc.perform(patch("/api/pedidos/"+pedido.getId()+"/guia").session(admin).contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"numeroGuia\":\""+guia+"\"}")).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.numeroGuia").value(guia));
+        }
+    }
+
+    @Test void checkoutUsaSoloDireccionesPropiasYConservaLaDireccionCompleta() throws Exception {
+        String email = registrar(), otroEmail = registrar();
+        MockHttpSession sesion = login(email), otra = login(otroEmail);
+        String datos = "{\"calle\":\"Calle Reforma\",\"numeroExterior\":\"12\",\"numeroInterior\":\"B-2\",\"colonia\":\"Centro\",\"ciudad\":\"Oaxaca\",\"estado\":\"Oaxaca\",\"codigoPostal\":\"68000\",\"telefono\":\"9511234567\",\"referencias\":\"Casa azul\"}";
+        for (String invalida : new String[]{datos.replace("9511234567", "95112345678"),
+                datos.replace("9511234567", "95112A4567"), datos.replace("68000", "680000"),
+                datos.replace("Calle Reforma", "  A  "), datos.replace("Oaxaca", "  ")}) {
+            mvc.perform(post("/api/direcciones").session(sesion).contentType(MediaType.APPLICATION_JSON).content(invalida))
+                    .andExpect(status().isBadRequest());
+        }
+        mvc.perform(post("/api/direcciones").session(sesion).contentType(MediaType.APPLICATION_JSON).content(datos))
+                .andExpect(status().isCreated());
+        Long usuarioId = usuarios.buscarIdPorEmail(email).orElseThrow();
+        Long direccionId = direcciones.findByUsuarioId(usuarioId).get(0).getId();
+        String seleccion = "{\"direccionId\":"+direccionId+"}";
+        mvc.perform(post("/api/compras/pendiente").session(otra).contentType(MediaType.APPLICATION_JSON).content(seleccion))
+                .andExpect(status().isNotFound());
+        Perfume perfume = new Perfume(); perfume.setNombre("Eros"); perfume.setMarca("Versace");
+        perfume.setPrecio(100.0); perfume.setStock(3); perfume.setCategoria(Perfume.Categoria.HOMBRE);
+        perfume.setConcentracion(Perfume.concentracionEnum.EDP); perfume.setMl(100);
+        Long perfumeId = perfumes.save(perfume).getId();
+        mvc.perform(post("/api/carrito/items/"+perfumeId).session(sesion).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"cantidad\":1}")).andExpect(status().isOk());
+        mvc.perform(post("/api/compras/pendiente").session(sesion).contentType(MediaType.APPLICATION_JSON).content(seleccion))
+                .andExpect(status().isOk());
+        assertEquals(1, direcciones.findByUsuarioId(usuarioId).size());
+        Pedido pedido = pedidos.findByClienteEmailOrderByFechaCreacionDesc(email).get(0);
+        for (String parte : new String[]{"Calle Reforma", "12", "B-2", "Centro", "Oaxaca", "68000", "Casa azul"})
+            assertTrue(pedido.getDireccionEnvio().contains(parte));
+        assertEquals("9511234567", pedido.getTelefono());
+    }
+
 }

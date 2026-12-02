@@ -22,4 +22,26 @@ describe('Pedidos entregados en administración', () => {
     expect(servicio.eliminarDeAdministracion).toHaveBeenCalledWith('1');
     expect(fixture.componentInstance.pedidos).toEqual([]);
   });
+  it('valida guía y muestra todos los datos de compra', async () => {
+    const pedido = { id: '321', estado: 'PAGADO', clienteNombre: 'Comprador', clienteEmail: 'cliente@example.test',
+      destinatarioEnvio: 'Destinatario', direccionEnvio: 'Calle Centro, Oaxaca', telefono: '9511234567',
+      numeroGuia: '', total: 220, subtotal: 200, descuento: 0, costoEnvio: 20, fechaCreacion: '2026-12-01',
+      productos: [{ nombre: 'Perfume Eros', marca: 'Versace', cantidad: 2, precioUnitario: 100 }] };
+    const servicio = { obtenerPedidosParaEnvio: () => of([pedido]), actualizarGuia: vi.fn(() => of({ ...pedido, estado: 'ENVIADO' })) };
+    TestBed.configureTestingModule({ imports: [AdminPedidosComponent], providers: [provideRouter([]),
+      { provide: PedidoService, useValue: servicio }, { provide: AuthService, useValue: { usuario: signal(null) } }] });
+    const fixture = TestBed.createComponent(AdminPedidosComponent); fixture.detectChanges(); await fixture.whenStable();
+    for (const texto of ['Comprador', 'Destinatario', 'Calle Centro', '9511234567', 'Perfume Eros', 'Versace', 'Precio unitario', 'Subtotal', 'Descuento', '220.00']) {
+      expect(fixture.nativeElement.textContent).toContain(texto);
+    }
+    for (const guia of ['123456789', 'A'.repeat(40), 'AB1234-7890', 'AB1234 7890']) {
+      fixture.componentInstance.guias['321'] = guia;
+      fixture.componentInstance.guardarGuia(pedido as any);
+    }
+    expect(servicio.actualizarGuia).not.toHaveBeenCalled();
+    fixture.componentInstance.guias['321'] = 'AB12345678';
+    fixture.componentInstance.guardarGuia(pedido as any);
+    expect(servicio.actualizarGuia).toHaveBeenCalledWith('321', 'AB12345678');
+  });
+
 });

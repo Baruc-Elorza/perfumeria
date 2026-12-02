@@ -22,14 +22,17 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
     @org.springframework.data.jpa.repository.Query("select p.id from Pedido p where p.cliente.email = :email order by p.fechaCreacion desc, p.id desc")
     List<Long> idsHistorial(@org.springframework.data.repository.query.Param("email") String email);
 
-    List<Pedido> findByClienteEmailOrderByFechaCreacionDesc(String clienteEmail);
+    @org.springframework.data.jpa.repository.Query("select p from Pedido p where p.cliente.email = :email order by p.fechaCreacion desc")
+    List<Pedido> findByClienteEmailOrderByFechaCreacionDesc(@org.springframework.data.repository.query.Param("email") String clienteEmail);
 
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     @org.springframework.data.jpa.repository.Query("select p from Pedido p where p.id = :id and p.cliente.email = :email")
     Optional<Pedido> bloquearPorIdYClienteEmail(@org.springframework.data.repository.query.Param("id") Long id,
             @org.springframework.data.repository.query.Param("email") String email);
 
-    Optional<Pedido> findByIdAndClienteEmail(Long id, String clienteEmail);
+    @org.springframework.data.jpa.repository.Query("select p from Pedido p where p.id = :id and p.cliente.email = :email")
+    Optional<Pedido> findByIdAndClienteEmail(@org.springframework.data.repository.query.Param("id") Long id,
+            @org.springframework.data.repository.query.Param("email") String clienteEmail);
 
     List<Pedido> findByOcultoAdminFalseAndEstadoInOrderByFechaCreacionDesc(Collection<Pedido.EstadoPedido> estados);
 

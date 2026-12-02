@@ -90,4 +90,11 @@ describe('Acciones de pedidos pendientes', () => {
     expect(enlace.getAttribute('href')).toBe('/#coleccion');
     http.verify();
   });
+  it('no muestra el número de pedido al cliente', () => {
+    const { fixture, http } = crear();
+    expect(fixture.nativeElement.querySelector('.pedido-identidad h2').textContent).toBe('Compra realizada');
+    expect(fixture.nativeElement.textContent).not.toContain('NÚMERO DE PEDIDO');
+    http.verify();
+  });
+
 });

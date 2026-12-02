@@ -39,6 +39,7 @@ public class Pedido {
     @Column(name = "fecha_creacion", nullable = false, updatable = false)
     private Instant fechaCreacion;
     
+    @Column(length = 2500)
     private String direccionEnvio; //se obtiene con el constructor cliente.getDireccion();
     private String telefono;
 
@@ -158,8 +159,11 @@ public String getFechaEnvio() {
     public BigDecimal getDescuento() { return descuento; }
     public void setDescuento(BigDecimal descuento) { this.descuento = descuento; }
 
+    @com.fasterxml.jackson.annotation.JsonIgnore
     public Usuario getCliente() { return cliente; }
     public void setCliente(Usuario cliente) { this.cliente = cliente; }
+
+    public String getClienteEmail() { return cliente == null ? null : cliente.getEmail(); }
 
     public String getClienteNombre() { return clienteNombre; }
     public void setClienteNombre(String clienteNombre) { this.clienteNombre = clienteNombre; }
