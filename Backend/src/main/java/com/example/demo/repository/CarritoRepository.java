@@ -11,7 +11,7 @@ import java.util.Optional;
 
 
 public interface CarritoRepository extends JpaRepository<Carrito, Long> {
-    Optional<Carrito> findByUsuarioId(Long usuarioId);
+    Optional<Carrito> findByClienteId(Long clienteId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Carrito c where c.id = :id")

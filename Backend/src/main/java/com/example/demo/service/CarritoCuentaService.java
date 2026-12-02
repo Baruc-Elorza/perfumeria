@@ -8,17 +8,29 @@ import org.springframework.transaction.annotation.Transactional;
 public class CarritoCuentaService {
     private final CarritoRepository carritos;
     private final UsuarioRepository usuarios;
-    public CarritoCuentaService(CarritoRepository carritos, UsuarioRepository usuarios) {
+    private final com.example.demo.repository.ClienteRepository clientes;
+    private final UsuarioDetailsService roles;
+    public CarritoCuentaService(CarritoRepository carritos, UsuarioRepository usuarios,
+                               com.example.demo.repository.ClienteRepository clientes, UsuarioDetailsService roles) {
         this.carritos = carritos;
         this.usuarios = usuarios;
+        this.clientes = clientes;
+        this.roles = roles;
     }
     @Transactional
     public Long obtenerOCrear(String email) {
+        if (roles.esAdministrador(email)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN, "El administrador no puede tener carrito.");
+        }
         Long usuarioId = usuarios.buscarIdPorEmail(email).orElseThrow();
-        var usuario = usuarios.bloquearPorId(usuarioId).orElseThrow();
-        return carritos.findByUsuarioId(usuarioId).orElseGet(() -> {
+        usuarios.bloquearPorId(usuarioId).orElseThrow();
+        var cliente = clientes.findById(usuarioId).orElseThrow(() ->
+                new org.springframework.web.server.ResponseStatusException(
+                        org.springframework.http.HttpStatus.FORBIDDEN, "La cuenta no corresponde a un cliente."));
+        return carritos.findByClienteId(usuarioId).orElseGet(() -> {
             Carrito carrito = new Carrito(0);
-            carrito.setUsuario(usuario);
+            carrito.setCliente(cliente);
             return carritos.save(carrito);
         }).getId();
     }

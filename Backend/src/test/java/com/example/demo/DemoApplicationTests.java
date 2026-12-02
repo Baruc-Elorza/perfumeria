@@ -39,7 +39,7 @@ class DemoApplicationTests {
   @BeforeEach
     void preparar() {
         lineas.deleteAll();
-        carritos.deleteAll();
+        carritos.deleteAllInBatch();
         perfumes.deleteAll();
 
         Perfume perfume1 = new Perfume();

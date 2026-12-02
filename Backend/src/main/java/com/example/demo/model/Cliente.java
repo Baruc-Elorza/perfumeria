@@ -30,7 +30,7 @@ public class Cliente extends Usuario {
 //    @OneToOne
   //  private Long idHistorial;
 
-    @OneToOne(mappedBy = "cliente") //un cliente tiene un solo carrito
+    @OneToOne(mappedBy = "cliente", fetch = FetchType.LAZY) //un cliente tiene un solo carrito
     private Carrito carrito;
 
     @OneToMany(mappedBy = "cliente") //Indica que la relación está definida y administrada por el atributo de la otra entidad.

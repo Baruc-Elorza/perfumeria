@@ -30,11 +30,6 @@ public class CarritoService {
         this.perfumes = perfumes;
     }
 
-    @Transactional
-    public Long crear() {
-        return carritos.save(new Carrito(0)).getId();
-    }
-
     @Transactional(readOnly = true)
     public CarritoRespuesta obtenerCarrito(Long id) {
         return respuesta(id == null ? List.of() : lineas.findByCarritoIdOrderByIdAsc(id));

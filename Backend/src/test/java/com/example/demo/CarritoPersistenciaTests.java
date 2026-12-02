@@ -24,7 +24,13 @@ class CarritoPersistenciaTests {
     @Autowired MockMvc mvc;
     @Autowired UsuarioRepository usuarios;
     @Autowired PerfumeRepository perfumes;
+    @Autowired com.example.demo.recuperacion.RestablecimientoService recuperacion;
     @Autowired PasswordEncoder encoder;
+    @Autowired com.example.demo.repository.CarritoRepository carritos;
+    @Autowired com.example.demo.repository.ClienteRepository clientes;
+    @Autowired com.example.demo.service.CarritoCuentaService cuentas;
+    @Autowired com.example.demo.migracion.CarritosClienteMigracion migracion;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     MockHttpSession login(String email) throws Exception {
         return (MockHttpSession) mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
@@ -34,12 +40,16 @@ class CarritoPersistenciaTests {
 
     @Test
     void conservaProductosTrasLogoutYAislaLasCuentas() throws Exception {
-        usuarios.save(new Usuario("Comprador A", "cart-a@example.test", encoder.encode("prueba123")));
-        usuarios.save(new Usuario("Comprador B", "cart-b@example.test", encoder.encode("prueba123")));
+        usuarios.save(new com.example.demo.model.Cliente("Comprador A", "cart-a@example.test", encoder.encode("prueba123")));
+        usuarios.save(new com.example.demo.model.Cliente("Comprador B", "cart-b@example.test", encoder.encode("prueba123")));
         Perfume perfume = new Perfume();
         perfume.setNombre("Prueba"); perfume.setMarca("Marca"); perfume.setPrecio(100.0); perfume.setStock(5);
         Long id = perfumes.save(perfume).getId();
+        org.junit.jupiter.api.Assertions.assertTrue(recuperacion.generar("cart-a@example.test").isPresent());
         MockHttpSession primera = login("cart-a@example.test");
+        Long clienteId = usuarios.buscarIdPorEmail("cart-a@example.test").orElseThrow();
+        var carritoPropio = carritos.findByClienteId(clienteId).orElseThrow();
+        org.junit.jupiter.api.Assertions.assertEquals(clienteId, carritoPropio.getCliente().getId());
         mvc.perform(post("/api/carrito/items/" + id).session(primera).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"cantidad\":2}")).andExpect(status().isOk());
         mvc.perform(post("/api/auth/logout").session(primera)).andExpect(status().isOk());
@@ -60,6 +70,10 @@ class CarritoPersistenciaTests {
         usuarios.save(new Usuario("Admin", "admin-cart@example.test", encoder.encode("prueba123")));
         MockHttpSession admin = login("admin-cart@example.test");
         org.junit.jupiter.api.Assertions.assertNull(admin.getAttribute("carritoId"));
+        org.junit.jupiter.api.Assertions.assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> cuentas.obtenerOCrear("admin-cart@example.test"));
+        org.junit.jupiter.api.Assertions.assertTrue(carritos.findByClienteId(
+                usuarios.buscarIdPorEmail("admin-cart@example.test").orElseThrow()).isEmpty());
         String[][] operaciones = {
             {"GET", "/api/carrito"}, {"POST", "/api/carrito/items/1"},
             {"PATCH", "/api/carrito/items/1"}, {"DELETE", "/api/carrito/items/1"},
@@ -80,7 +94,7 @@ class CarritoPersistenciaTests {
         }
         mvc.perform(get("/api/pedidos/admin").session(admin)).andExpect(status().isOk());
         mvc.perform(get("/api/perfumes").session(admin)).andExpect(status().isOk());
-        usuarios.save(new Usuario("Cliente", "roles-cart@example.test", encoder.encode("prueba123")));
+        usuarios.save(new com.example.demo.model.Cliente("Cliente", "roles-cart@example.test", encoder.encode("prueba123")));
         MockHttpSession cliente = login("roles-cart@example.test");
         mvc.perform(get("/api/pedidos").session(cliente)).andExpect(status().isOk());
         mvc.perform(get("/api/direcciones").session(cliente)).andExpect(status().isOk());
@@ -95,6 +109,44 @@ class CarritoPersistenciaTests {
                 .content("{}")).andExpect(status().isForbidden());
         mvc.perform(patch("/api/pedidos/1/guia").session(cliente).contentType(MediaType.APPLICATION_JSON)
                 .content("{}")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void migraCuentaAnteriorYCarritoSinPerderProductos() throws Exception {
+        Long id = usuarios.save(new Usuario("Legado", "legado-cart@example.test", encoder.encode("prueba123"))).getId();
+        jdbc.execute("alter table carrito alter column cliente_id drop not null");
+        jdbc.execute("alter table carrito add column usuario_id bigint");
+        jdbc.execute("alter table carrito add constraint fk_carrito_usuario_legado foreign key (usuario_id) references usuario(id)");
+        jdbc.update("insert into carrito (subtotal, usuario_id) values (200, ?)", id);
+        Long carritoId = jdbc.queryForObject("select id from carrito where usuario_id=?", Long.class, id);
+        Perfume p = new Perfume(); p.setNombre("Legado"); p.setMarca("Marca"); p.setPrecio(100.0); p.setStock(5);
+        p = perfumes.save(p);
+        jdbc.update("insert into carrito_perfume (carrito_id, perfume_id, cantidad) values (?, ?, 2)", carritoId, p.getId());
+        migracion.run(null);
+        migracion.run(null);
+        org.junit.jupiter.api.Assertions.assertTrue(clientes.existsById(id));
+        org.junit.jupiter.api.Assertions.assertEquals(carritoId, cuentas.obtenerOCrear("legado-cart@example.test"));
+        MockHttpSession sesion = login("legado-cart@example.test");
+        mvc.perform(get("/api/carrito").session(sesion)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].cantidad").value(2));
+        org.junit.jupiter.api.Assertions.assertThrows(org.springframework.dao.DataAccessException.class,
+                () -> jdbc.queryForList("select usuario_id from carrito"));
+    }
+
+    @Test
+    void registroCreaClienteYRechazaCuentaGenericaParaCarrito() throws Exception {
+        mvc.perform(post("/api/usuarios/registro").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nombre\":\"Nuevo cliente\",\"email\":\"registro-cart@example.test\",\"contrasenia\":\"prueba123\"}"))
+                .andExpect(status().isCreated());
+        Long id = usuarios.buscarIdPorEmail("registro-cart@example.test").orElseThrow();
+        org.junit.jupiter.api.Assertions.assertTrue(clientes.existsById(id));
+        Long carritoId = cuentas.obtenerOCrear("registro-cart@example.test");
+        org.junit.jupiter.api.Assertions.assertEquals(id, carritos.findById(carritoId).orElseThrow().getCliente().getId());
+        usuarios.save(new Usuario("Genérico", "generico-cart@example.test", encoder.encode("prueba123")));
+        org.junit.jupiter.api.Assertions.assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> cuentas.obtenerOCrear("generico-cart@example.test"));
+        org.junit.jupiter.api.Assertions.assertThrows(jakarta.validation.ConstraintViolationException.class,
+                () -> carritos.saveAndFlush(new com.example.demo.model.Carrito(0)));
     }
 
 }

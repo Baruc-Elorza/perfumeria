@@ -14,15 +14,13 @@ public class Carrito {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @jakarta.validation.constraints.NotNull(message = "El carrito debe pertenecer a un cliente")
     @OneToOne
     @JoinColumn(name = "cliente_id", unique = true, columnDefinition = "BIGINT") //un carrito corresponde a un solo cliente
     private Cliente cliente;
 
-    @OneToOne
-    @JoinColumn(name = "usuario_id", unique = true)
-    private Usuario usuario;
-
-    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
+    public Cliente getCliente() { return cliente; }
+    public void setCliente(Cliente cliente) { this.cliente = cliente; }
 
     @Column(nullable = false)
     private double subtotal;

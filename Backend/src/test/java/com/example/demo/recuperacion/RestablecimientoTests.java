@@ -61,7 +61,7 @@ class RestablecimientoTests {
         correo.mensajes.clear();
         tokens.deleteAll();
         email = "prueba-" + UUID.randomUUID() + "@example.test";
-        usuarioId = usuarios.save(new Usuario("Cliente", email, encoder.encode(anterior))).getId();
+        usuarioId = usuarios.save(new com.example.demo.model.Cliente("Cliente", email, encoder.encode(anterior))).getId();
     }
     private HttpClient cliente() {
         return HttpClient.newBuilder().cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL)).build();

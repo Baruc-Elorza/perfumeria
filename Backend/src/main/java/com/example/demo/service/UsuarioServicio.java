@@ -22,6 +22,9 @@ public class UsuarioServicio {
     private UsuarioRepository usuarioRepository;
 
     //encriptar contraseña
+    @Autowired
+    private UsuarioDetailsService roles;
+
     private BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
     public UsuarioServicio(UsuarioRepository usuarioRepository){
@@ -37,7 +40,11 @@ public class UsuarioServicio {
     }
 
     public Usuario registrar(Usuario user){
-        user.setEmail(user.getEmail().trim().toLowerCase());
+        String email = user.getEmail().trim().toLowerCase();
+        user = roles.esAdministrador(email)
+                ? new Usuario(user.getNombre(), email, user.getContrasenia())
+                : new com.example.demo.model.Cliente(user.getNombre(), email, user.getContrasenia());
+        user.setEmail(email);
         user.setActivo(true);
         user.setContrasenia(encoder.encode(user.getContrasenia()));
         return usuarioRepository.save(user);

@@ -57,7 +57,7 @@ class StockCompraTests {
     void preparar() {
         correos.deleteAll();
         pedidos.deleteAll();
-        if (!usuarios.existsByEmail(email)) usuarios.save(new Usuario("Cliente prueba", email, "hash_prueba"));
+        if (!usuarios.existsByEmail(email)) usuarios.save(new com.example.demo.model.Cliente("Cliente prueba", email, "hash_prueba"));
         carritoId = carritosCuenta.obtenerOCrear(email);
         carritos.vaciar(carritoId);
         perfumes.deleteAll();
@@ -65,7 +65,7 @@ class StockCompraTests {
         perfumeId = perfume("Eros", 3);
     }
     private Long perfume(String nombre, int stock) {
-        Perfume p = new Perfume(); p.setNombre(nombre); p.setMarca("Versace"); p.setStock(stock); p.setPrecio(100.0);
+        Perfume p = new Perfume(); p.setNombre(nombre); p.setMarca("Versace"); p.setCategoria(Perfume.Categoria.HOMBRE); p.setStock(stock); p.setPrecio(100.0);
         return perfumes.save(p).getId();
     }
     private CarritoRespuesta.Linea linea(Long id, int cantidad) {

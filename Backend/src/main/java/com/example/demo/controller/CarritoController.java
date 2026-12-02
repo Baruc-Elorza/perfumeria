@@ -30,10 +30,6 @@ public class CarritoController {
                                     HttpSession session) {
         synchronized (session) {
             Long id = resolverCarrito(session);
-            if (id == null) {
-                id = carritoService.crear();
-                session.setAttribute(CARRITO_ID, id);
-            }
             return carritoService.agregar(id, perfumeId, body.cantidad());
         }
     }
@@ -57,7 +53,8 @@ public class CarritoController {
             session.setAttribute(CARRITO_ID, id);
             return id;
         }
-        return (Long) session.getAttribute(CARRITO_ID);
+        throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.UNAUTHORIZED, "Debes iniciar sesión como cliente.");
     }
     public record Cantidad(Integer cantidad) {}
 }
